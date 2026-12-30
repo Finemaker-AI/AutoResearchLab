@@ -34,14 +34,16 @@ python scripts/local_jobs.py --db runs/demo/jobs.sqlite status demo
 
 ## 如何更新 Skill
 
-直接编辑 `skills/<name>/SKILL.md`，新增 Skill 则同时更新 `skills/index.md`，然后运行：
+以 `my-skill` 为例，直接编辑 `skills/my-skill/SKILL.md`，同时更新 `skills/index.md` 和 `CHANGELOG.md`，然后运行：
 
 ```bash
 python scripts/sync_skills.py
 python scripts/sync_skills.py --check
 python -m pip install -r requirements-dev.txt
 python -m pytest -q
-git add skills .agents/skills .claude/skills
+git add -- skills/index.md skills/my-skill/ .agents/skills/my-skill/ .claude/skills/my-skill/ CHANGELOG.md
+git diff --cached --name-only
+git diff --cached --check
 git commit -m "Improve research skill"
 ```
 
