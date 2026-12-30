@@ -1,5 +1,6 @@
 # Skills
 These plain Markdown skills work with any agent that can read files.
+- [Research experience and quality lessons](research-experience/SKILL.md)
 - [Research design](research-design/SKILL.md)
 - [Experiment evidence](experiment-evidence/SKILL.md)
 - [Paper and figures](paper-and-figures/SKILL.md)

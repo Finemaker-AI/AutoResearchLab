@@ -19,3 +19,24 @@ def test_mirror_drift_and_sync(tmp_path):
         sync_skills.sync(tmp_path, check=True)
     sync_skills.sync(tmp_path)
     assert sync_skills.sync(tmp_path, check=True) == 1
+
+
+def test_canonical_skills_are_discoverable_through_index():
+    import re
+    root=sync_skills.ROOT
+    index=(root/"skills/index.md").read_text(encoding="utf-8")
+    indexed={m for m in re.findall(r"\]\(([a-z0-9-]+/SKILL\.md)\)",index)}
+    canonical={p.relative_to(root/"skills").as_posix() for p in (root/"skills").glob("*/SKILL.md")}
+    assert indexed == canonical
+    for rel in indexed:
+        assert (root/"skills"/rel).is_file()
+
+def test_experience_skill_routes_to_real_specialist_skills():
+    import re
+    root=sync_skills.ROOT
+    entry=root/"skills/research-experience/SKILL.md"
+    links=re.findall(r"\]\((\.\./[a-z0-9-]+/SKILL\.md)\)",entry.read_text(encoding="utf-8"))
+    assert len(links)>=5
+    for link in links:
+        assert (entry.parent/link).resolve().is_file()
+    assert entry.relative_to(root).as_posix() in (root/"AGENTS.md").read_text(encoding="utf-8")

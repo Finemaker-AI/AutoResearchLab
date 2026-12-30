@@ -37,7 +37,7 @@ python scripts/verify_local_controller.py --out runs/check-controller
 Use a fresh run folder. Examples are synthetic, not publishable results. The optional Codex CLI bridge in src/autoresearchlab/codex.py was previously tested for single-turn structured subscription requests; it requires a compatible CLI and login. The portable manual workflow does not require it.
 
 ## Skills and contributions
-See [skills/index.md](skills/index.md) and [CONTRIBUTING.md](CONTRIBUTING.md). New skills are versioned Markdown files; never commit private research or copied unlicensed skills.
+Start or resume each manuscript using [research-experience](skills/research-experience/SKILL.md), then follow [skills/index.md](skills/index.md) and [CONTRIBUTING.md](CONTRIBUTING.md). New skills are versioned Markdown files; never commit private research or copied unlicensed skills.
 
 Developed around [AutoResearchClaw](https://github.com/aiming-lab/AutoResearchClaw), v0.5.0 baseline commit be4ba4755bf1b52220f25e13b2293b5956590070. This separate control layer does not vendor upstream or require it for quick start. The complete upstream pipeline, independent multi-agent review, real GPU training and automatic publication are not claimed. Licensed under [MIT](LICENSE); see [upstream attribution](NOTICE.md).
 
