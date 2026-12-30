@@ -1,0 +1,116 @@
+"""Check a recorded visual-review gate; does not inspect images or perform independent review."""
+import argparse
+import hashlib
+import json
+import math
+from pathlib import Path, PurePosixPath
+import re
+from research import project
+
+RUBRIC = ("clarity", "composition", "consistency", "professional_polish")
+CHECKS = ("semantic_correctness", "final_size_legibility", "no_overlap_or_clipping",
+          "contrast_and_grayscale", "data_and_caption_fidelity")
+MODES = {"independent_agent", "human"}
+
+def require(ok, label):
+    if not ok:
+        raise ValueError(label)
+
+def artifact(root, item, label):
+    require(isinstance(item, dict), f"{label}: missing artifact record")
+    name = item.get("path")
+    require(isinstance(name, str) and bool(name) and "\\" not in name and ":" not in name,
+            f"{label}: invalid relative path")
+    rel = PurePosixPath(name)
+    require(not rel.is_absolute() and all(c not in ("..", ".") for c in rel.parts)
+            and name == rel.as_posix(), f"{label}: path must be normalized and relative")
+    path = root.joinpath(*rel.parts)
+    require(path.resolve().is_relative_to(root.resolve()), f"{label}: path escapes project")
+    require(not any(p.is_symlink() for p in [path, *path.parents] if p.is_relative_to(root)),
+            f"{label}: symlinks disallowed")
+    require(path.is_file(), f"{label}: artifact missing")
+    sha = item.get("sha256")
+    require(isinstance(sha,str) and re.fullmatch(r"[0-9a-fA-F]{64}",sha) is not None,
+            f"{label}: SHA-256 required")
+    h=hashlib.sha256()
+    with path.open("rb") as f:
+        for block in iter(lambda: f.read(1048576), b""):
+            h.update(block)
+    require(h.hexdigest()==sha.lower(), f"{label}: stale artifact hash")
+    return path
+
+def validate(root, rec):
+    require(isinstance(rec,dict) and type(rec.get("schema")) is int and rec["schema"]==1,
+            "invalid review schema")
+    paper=artifact(root,rec.get("manuscript"),"manuscript")
+    require(paper.suffix.lower()==".pdf","manuscript: compiled PDF required")
+    review=rec.get("review")
+    require(isinstance(review,dict),"missing review")
+    require(review.get("mode") in MODES,"independent visual review or human review required")
+    require(isinstance(review.get("reviewer"),str) and bool(review["reviewer"].strip()),
+            "reviewer label required")
+    require(type(review.get("round")) is int and review["round"]>=1,"review round required")
+    require(review.get("inspected_compiled_pdf") is True,"final compiled PDF must be inspected")
+    figures=rec.get("figures")
+    require(isinstance(figures,list) and bool(figures),"no figures recorded")
+    require(all(isinstance(f,dict) for f in figures),"invalid figure entries")
+    require(sum(f.get("role")=="main_pipeline" for f in figures)==1,
+            "exactly one main_pipeline (method or conceptual workflow) required")
+    ids=set()
+    for fig in figures:
+        fid=fig.get("id")
+        require(isinstance(fid,str) and bool(fid.strip()) and fid not in ids,
+                "figure IDs must be nonempty and unique")
+        ids.add(fid)
+        require(isinstance(fig.get("role"),str) and bool(fig["role"].strip()),f"{fid}: role required")
+        artifact(root,fig.get("source"),fid+" editable source")
+        artifact(root,fig.get("render"),fid+" reviewed render")
+        width=fig.get("reviewed_width_mm")
+        require(type(width) in (int,float) and math.isfinite(width) and 0<width<=500,
+                f"{fid}: actual reviewed width in mm required")
+        require(type(fig.get("paper_page")) is int and fig["paper_page"]>=1,
+                f"{fid}: page number required")
+        require(fig.get("inspected_at_final_size") is True, f"{fid}: final-size visual inspection required")
+        scores=fig.get("scores")
+        require(isinstance(scores,dict) and all(type(scores.get(k)) is int and 4<=scores[k]<=5 for k in RUBRIC),
+                f"{fid}: each visual rubric score must be 4 or 5")
+        checks=fig.get("checks")
+        require(isinstance(checks,dict) and all(checks.get(k) is True for k in CHECKS),
+                f"{fid}: a technical check is missing or failed")
+        require(fig.get("blockers")==[],f"{fid}: unresolved blockers")
+        require(isinstance(fig.get("notes"),str) and bool(fig["notes"].strip()),
+                f"{fid}: specific reviewer notes required")
+    return len(figures)
+
+def template():
+    return {"schema":1,"manuscript":{"path":"","sha256":""},
+            "review":{"mode":"unverified","reviewer":"","round":0,"inspected_compiled_pdf":False},
+            "figures":[{"id":"fig1","role":"main_pipeline",
+                        "source":{"path":"","sha256":""},"render":{"path":"","sha256":""},
+                        "reviewed_width_mm":0,"paper_page":0,"inspected_at_final_size":False,
+                        "scores":{k:0 for k in RUBRIC},"checks":{k:False for k in CHECKS},
+                        "blockers":["unreviewed"],"notes":""}]}
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("action",choices=("init","check"))
+    p.add_argument("slug")
+    args=p.parse_args()
+    try:
+        root=project(args.slug)
+        require(root.is_dir(),"project must be initialized")
+        record=root/"figure_review.json"
+        require(not record.is_symlink(),"review record symlink disallowed")
+        if args.action=="init":
+            with record.open("x",encoding="utf-8") as f:
+                json.dump(template(),f,indent=2)
+                f.write("\n")
+            print("Created unreviewed figure_review.json; complete using actual reviewed artifacts")
+        else:
+            n=validate(root,json.loads(record.read_text(encoding="utf-8")))
+            print(f"Record consistent: {n} figures. Human/agent assessments not independently verified by this checker.")
+    except (OSError,ValueError) as exc:
+        p.exit(1,f"figure gate: {exc}\n")
+
+if __name__=="__main__":
+    main()

@@ -4,7 +4,7 @@
 Agent-first, evidence-driven research with portable skills, a durable local experiment queue, and a simulated GPU scheduler. An existing coding agent (Codex, Claude Code, Gemini CLI, or another tool-enabled agent) can drive the workflow without using a new model API. The agent remains responsible for reviewing and running research code.
 
 ## Quick start
-Clone the repository (git clone https://github.com/w13754680391-crypto/AutoResearchLab.git), open it in your coding agent, and use Python 3.12 (tested). On Windows, install timezone data: `python -m pip install tzdata`.
+Clone the repository (git clone https://github.com/Finemaker-AI/AutoResearchLab.git), open it in your coding agent, and use Python 3.12 (tested). On Windows, install timezone data: `python -m pip install tzdata`.
 ```sh
 python scripts/research.py init demo --question "Does the reviewed baseline improve held-out error?"
 ```
@@ -43,3 +43,6 @@ Developed around [AutoResearchClaw](https://github.com/aiming-lab/AutoResearchCl
 
 ## Native skill discovery
 Canonical skills live under `skills/`. The checked-in `.agents/skills/` and `.claude/skills/` are generated mirrors for clients that implement the documented project layouts: [Codex](https://learn.chatgpt.com/docs/build-skills), [Gemini CLI](https://geminicli.com/docs/cli/skills/), [VS Code Copilot](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference), and [Claude Code](https://code.claude.com/docs/en/skills). Open the clone as the project root. For other agents use AGENTS.md and skills/index.md directly. Layout and mirrors are tested; actual native discovery and invocation require the user's client and are not yet verified end-to-end for every agent. Update one source and run `python scripts/sync_skills.py`, then `python scripts/sync_skills.py --check` and commit both mirrors. Do not manually edit generated files.
+
+## Figure quality and feedback loop
+When a paper is being finalized, use `figure-review` to plan a main pipeline/conceptual overview, obtain an honest independent visual review of final-size rendered pages, and redraw until the rubric is satisfied or an unresolved issue is reported. Initialize the private review record with `python scripts/figure_review.py init <slug>` and validate it with `python scripts/figure_review.py check <slug>`. This verifies recorded scores, blockers, artifact hashes and required fields, not aesthetics or genuine reviewer identity. A subjective gate requires actual visual inspection. Use `feedback-to-skill` to turn repeated user feedback into a general rule, tests and a repository commit; keep unpublished project details private.

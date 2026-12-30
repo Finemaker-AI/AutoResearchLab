@@ -5,7 +5,7 @@
 ## 立即开始
 
 ```bash
-git clone https://github.com/w13754680391-crypto/AutoResearchLab.git
+git clone https://github.com/Finemaker-AI/AutoResearchLab.git
 cd AutoResearchLab
 python scripts/research.py init demo --question "我的科研问题"
 ```
@@ -56,3 +56,6 @@ git commit -m "Improve research skill"
 MIT License。项目最初基于 [AutoResearchClaw](https://github.com/aiming-lab/AutoResearchClaw) v0.5.0 搭建独立控制层，并不包含上游源码或原生 23 阶段全流程。见 [NOTICE](NOTICE.md) 和 [LICENSE](LICENSE)。
 
 [English README](README.md)
+
+## 论文画图与反馈闭环
+每篇方法论文先规划主 pipeline 图（分析/理论论文用对应机制总览）。执行 `figure-review`：渲染终稿栏宽、检查颜色与灰度，由独立且能看图的评审 agent 或人类对清晰度、构图、风格一致性和专业感逐图打分；任一项低于 4/5 或技术检查不合格就重画并复审。`python scripts/figure_review.py init <slug>` 建立私有待审记录，`python scripts/figure_review.py check <slug>` 验证记录和工件哈希，不能代替真实视觉判断。缺少独立评审只能标记待审，不伪造通过。`feedback-to-skill` 将可复用的用户反馈转化为 Skill、验证规则与测试，按 Git 流程提交，不公开私有稿件或用户原话。

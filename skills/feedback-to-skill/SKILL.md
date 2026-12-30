@@ -1,0 +1,16 @@
+---
+name: feedback-to-skill
+description: Turn recurring research feedback into versioned, testable workflow improvements without leaking private research.
+---
+# Feedback to skill
+
+Use when a user corrects a manuscript, experiment, diagram, writing process or research decision.
+
+1. Fix the current artifact and test the correction. Record the specific issue, root cause, correction, and before/after evidence in the private research project.
+2. Decide whether it is a reusable failure mode or a one-off preference. Extract a general rule (trigger + action + verification + what to do if it fails), not the private manuscript/comment. One-off instructions stay scoped to that project. Never turn a user preference into a claim of fact or circumvent required disclosure, peer review or resource approval.
+3. Put a reusable rule in the existing canonical skill under `skills/<slug>/SKILL.md`, or add a narrowly scoped new skill and update the index and AGENTS.md routing. If deterministically checkable, add a checker and regression tests that fail for the old mistake and pass for a corrected toy fixture. For subjective checks, define a rubric and a real reviewer handoff; do not fake automation, reviewer independence, or quality.
+4. Keep private user quotes, unpublished paper/data/results, lab infrastructure, secrets, third-party unlicensed code and specific project instructions out of public changes. Prefer a synthetic, sanitized example. Verify licenses of external skills; integrate by reference if redistribution is unclear.
+5. Follow CONTRIBUTING.md: synchronize native skill mirrors, run drift check and tests, inspect staged paths and diff, then commit only the relevant generalized files. Use the intended authorized public repo, not a private research checkout. Record the commit SHA and pass/fail evidence. Do not publish private research or make unrelated changes.
+6. Apply relevant new rules to future projects via AGENTS.md and active project guidance. If a quality gate fails, revise and retest instead of declaring the manuscript ready. Preserve actual prior failures as learning evidence privately.
+
+Examples: missing main method overview -> require the pipeline/conceptual figure up front and validate its review record; visually poor figures -> add a dedicated visual reviewer rubric and redraw loop; unverified numerical claim -> bind it to experiment identifiers and independently recompute.
