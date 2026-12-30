@@ -1,0 +1,11 @@
+{
+  "simulation_authorized": true,
+  "timezone": "Asia/Shanghai",
+  "window": {"start": "23:00", "end": "01:00"},
+  "partitions": {"demo_gpu": {"RTX3090": 24, "A6000": 48}},
+  "max_gpus_per_job": 2,
+  "max_concurrent_gpus": 2,
+  "max_runtime_seconds": 3600,
+  "save_lead_seconds": 120,
+  "budget_gpu_seconds": 3600
+}

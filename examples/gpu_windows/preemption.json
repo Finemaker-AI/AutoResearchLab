@@ -1,0 +1,7 @@
+{
+  "allocation_id": "demo-interrupted",
+  "at": "2026-12-12T23:05:00+08:00",
+  "expires": "2026-12-13T01:00:00+08:00",
+  "preempt_at": "2026-12-12T23:11:00+08:00",
+  "grant": {"partition": "demo_gpu", "model": "A6000", "count": 2}
+}

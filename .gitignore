@@ -1,0 +1,17 @@
+research/
+runs/
+output/
+evidence/
+papers/
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.sqlite
+*.sqlite-*
+.env
+.env.*
+*.pem
+*.key
+*.log
+.DS_Store

@@ -1,0 +1,13 @@
+{
+  "job_id": "demo-cross-night",
+  "total_steps": 12,
+  "step_seconds": 120,
+  "save_seconds": 60,
+  "request": {
+    "allowed_models": ["RTX3090", "A6000"],
+    "min_vram_gb": 24,
+    "min_gpus": 1,
+    "max_gpus": 2,
+    "max_runtime_seconds": 3600
+  }
+}
