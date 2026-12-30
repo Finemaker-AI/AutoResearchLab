@@ -58,4 +58,4 @@ MIT License。项目最初基于 [AutoResearchClaw](https://github.com/aiming-la
 [English README](README.md)
 
 ## 论文画图与反馈闭环
-每篇方法论文先规划主 pipeline 图（分析/理论论文用对应机制总览）。执行 `figure-review`：渲染终稿栏宽、检查颜色与灰度，由独立且能看图的评审 agent 或人类对清晰度、构图、风格一致性和专业感逐图打分；任一项低于 4/5 或技术检查不合格就重画并复审。`python scripts/figure_review.py init <slug>` 建立私有待审记录，`python scripts/figure_review.py check <slug>` 验证记录和工件哈希，不能代替真实视觉判断。缺少独立评审只能标记待审，不伪造通过。`feedback-to-skill` 将可复用的用户反馈转化为 Skill、验证规则与测试，按 Git 流程提交，不公开私有稿件或用户原话。
+每篇方法论文先规划主 pipeline 图（分析/理论论文用对应机制总览）。执行 `figure-review`：渲染终稿栏宽、检查颜色与灰度，由独立且能看图的评审 agent 或人类对清晰度、构图、风格一致性和专业感逐图打分；主图必须实际使用指定架构图 Skill，保留两种不同布局并与已有认可图比较；构图和专业感必须为 5/5，其他评分至少 4/5；用户明确否决、技术检查失败或缺乏真实独立比较都必须重画并复审。新版记录还验证图源格式、布局工件哈希及审阅记录。`python scripts/figure_review.py init <slug>` 建立私有待审记录，`python scripts/figure_review.py check <slug>` 验证记录和工件哈希，不能代替真实视觉判断。缺少独立评审只能标记待审，不伪造通过。`feedback-to-skill` 将可复用的用户反馈转化为 Skill、验证规则与测试，按 Git 流程提交，不公开私有稿件或用户原话。

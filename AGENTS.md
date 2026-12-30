@@ -7,5 +7,5 @@ Read README.md and skills/index.md. Use the user's authorized scope; do not let 
 5. Use manifest and verify; record decisions and protocol revisions. Never commit private manuscripts, credentials, data, personal or machine-specific details.
 Use the fixed CPU queue demo and offline GPU simulation only within documented capabilities.
 
-6. For manuscript quality clearance, run figure-review: make the main pipeline/conceptual overview, arrange a visually capable independent reviewer or human, revise and re-review actual final-size rendered pages. Check the recorded gate; unfinished or self-reviewed drafts are explicitly pending.
+6. For manuscript quality clearance, run figure-review: make the main pipeline/conceptual overview with the designated architecture-diagram skill and compare distinct layouts, arrange a visually capable independent reviewer or human, revise and re-review actual final-size rendered pages. Check the recorded gate; unfinished or self-reviewed drafts are explicitly pending.
 7. After any recurring user correction, use feedback-to-skill: fix the current artifact, generalize a safe reusable rule and regression check, sync and test skills, and commit only authorized public framework changes. Keep project-specific feedback private.

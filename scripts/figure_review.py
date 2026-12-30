@@ -11,6 +11,8 @@ RUBRIC = ("clarity", "composition", "consistency", "professional_polish")
 CHECKS = ("semantic_correctness", "final_size_legibility", "no_overlap_or_clipping",
           "contrast_and_grayscale", "data_and_caption_fidelity")
 MODES = {"independent_agent", "human"}
+MAIN_CHECKS = ("mechanism_first", "clear_visual_hierarchy", "diagram_not_table_substitute",
+               "reviewed_alternatives", "user_feedback_resolved")
 
 def require(ok, label):
     if not ok:
@@ -40,8 +42,8 @@ def artifact(root, item, label):
     return path
 
 def validate(root, rec):
-    require(isinstance(rec,dict) and type(rec.get("schema")) is int and rec["schema"]==1,
-            "invalid review schema")
+    require(isinstance(rec,dict) and type(rec.get("schema")) is int and rec["schema"]==2,
+            "review schema 2 required; historical records need a fresh review, not invented fields")
     paper=artifact(root,rec.get("manuscript"),"manuscript")
     require(paper.suffix.lower()==".pdf","manuscript: compiled PDF required")
     review=rec.get("review")
@@ -63,7 +65,7 @@ def validate(root, rec):
                 "figure IDs must be nonempty and unique")
         ids.add(fid)
         require(isinstance(fig.get("role"),str) and bool(fig["role"].strip()),f"{fid}: role required")
-        artifact(root,fig.get("source"),fid+" editable source")
+        source=artifact(root,fig.get("source"),fid+" editable source")
         artifact(root,fig.get("render"),fid+" reviewed render")
         width=fig.get("reviewed_width_mm")
         require(type(width) in (int,float) and math.isfinite(width) and 0<width<=500,
@@ -74,6 +76,54 @@ def validate(root, rec):
         scores=fig.get("scores")
         require(isinstance(scores,dict) and all(type(scores.get(k)) is int and 4<=scores[k]<=5 for k in RUBRIC),
                 f"{fid}: each visual rubric score must be 4 or 5")
+        if fig["role"] == "main_pipeline":
+            require(scores["composition"] == 5 and scores["professional_polish"] == 5,
+                    f"{fid}: main pipeline composition and professional polish must be excellent (5)")
+            workflow=fig.get("authoring")
+            require(isinstance(workflow,dict),f"{fid}: authoring workflow required")
+            status=workflow.get("skill_status")
+            require(status in ("used","unavailable","not_applicable"),f"{fid}: skill status required")
+            required=workflow.get("skill_required")
+            require(type(required) is bool,f"{fid}: skill requirement must be explicit")
+            require(not required or status=="used",f"{fid}: required architecture skill must be used")
+            if status=="used":
+                require(isinstance(workflow.get("skill_name"),str) and bool(workflow["skill_name"].strip()),
+                        f"{fid}: used skill name required")
+            else:
+                require(isinstance(workflow.get("fallback_reason"),str) and bool(workflow["fallback_reason"].strip()),
+                        f"{fid}: fallback rationale required")
+            require(isinstance(workflow.get("render_method"),str) and bool(workflow["render_method"].strip()),
+                    f"{fid}: actual render method required")
+            suffix=workflow.get("required_source_suffix")
+            if suffix is not None:
+                require(isinstance(suffix,str) and re.fullmatch(r"\.[a-zA-Z0-9]+",suffix) is not None
+                        and source.suffix.lower()==suffix.lower(),
+                        f"{fid}: required editable source format not provided")
+            variants=fig.get("design_alternatives")
+            require(isinstance(variants,list) and len(variants)>=2,
+                    f"{fid}: at least two rendered design alternatives required")
+            variant_paths=[artifact(root,v,f"{fid} design alternative") for v in variants]
+            require(len(set(variant_paths))==len(variants) and
+                    len({v["sha256"].lower() for v in variants})==len(variants),
+                    f"{fid}: design alternatives must be distinct artifacts and content")
+            require(fig.get("selected_design") in [v["path"] for v in variants],
+                    f"{fid}: selected design must be one of the alternatives")
+            main_checks=fig.get("main_checks")
+            require(isinstance(main_checks,dict) and all(main_checks.get(k) is True for k in MAIN_CHECKS),
+                    f"{fid}: main pipeline visual comparison or user-feedback gate failed")
+            comparison=fig.get("comparison")
+            require(isinstance(comparison,dict) and comparison.get("blind_to_producer_preference") is True,
+                    f"{fid}: independent comparison without producer preference required")
+            require(isinstance(comparison.get("notes"),str) and bool(comparison["notes"].strip()),
+                    f"{fid}: concrete comparison notes required")
+            if comparison.get("reference") is not None:
+                artifact(root,comparison["reference"],fid+" accepted visual reference")
+                require(comparison.get("matches_reference_quality") is True,
+                        f"{fid}: accepted reference visual quality not met")
+            else:
+                require(isinstance(comparison.get("no_reference_reason"),str) and
+                        bool(comparison["no_reference_reason"].strip()),
+                        f"{fid}: reference availability must be recorded")
         checks=fig.get("checks")
         require(isinstance(checks,dict) and all(checks.get(k) is True for k in CHECKS),
                 f"{fid}: a technical check is missing or failed")
@@ -83,12 +133,19 @@ def validate(root, rec):
     return len(figures)
 
 def template():
-    return {"schema":1,"manuscript":{"path":"","sha256":""},
+    return {"schema":2,"manuscript":{"path":"","sha256":""},
             "review":{"mode":"unverified","reviewer":"","round":0,"inspected_compiled_pdf":False},
             "figures":[{"id":"fig1","role":"main_pipeline",
                         "source":{"path":"","sha256":""},"render":{"path":"","sha256":""},
                         "reviewed_width_mm":0,"paper_page":0,"inspected_at_final_size":False,
                         "scores":{k:0 for k in RUBRIC},"checks":{k:False for k in CHECKS},
+                        "authoring":{"skill_status":"","skill_required":None,"skill_name":"",
+                                     "fallback_reason":"","render_method":"","required_source_suffix":None},
+                        "design_alternatives":[],"selected_design":"",
+                        "main_checks":{k:False for k in MAIN_CHECKS},
+                        "comparison":{"blind_to_producer_preference":False,"notes":"",
+                                      "reference":None,"no_reference_reason":"",
+                                      "matches_reference_quality":False},
                         "blockers":["unreviewed"],"notes":""}]}
 
 def main():
