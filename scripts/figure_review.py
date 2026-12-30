@@ -42,8 +42,8 @@ def artifact(root, item, label):
     return path
 
 def validate(root, rec):
-    require(isinstance(rec,dict) and type(rec.get("schema")) is int and rec["schema"]==2,
-            "review schema 2 required; historical records need a fresh review, not invented fields")
+    require(isinstance(rec,dict) and type(rec.get("schema")) is int and rec["schema"]==3,
+            "review schema 3 required; historical records need a fresh review, not invented fields")
     paper=artifact(root,rec.get("manuscript"),"manuscript")
     require(paper.suffix.lower()==".pdf","manuscript: compiled PDF required")
     review=rec.get("review")
@@ -124,6 +124,38 @@ def validate(root, rec):
                 require(isinstance(comparison.get("no_reference_reason"),str) and
                         bool(comparison["no_reference_reason"].strip()),
                         f"{fid}: reference availability must be recorded")
+            examples=fig.get("example_review")
+            require(isinstance(examples,dict),f"{fid}: example visual review required")
+            applicable=examples.get("applicable")
+            real_required=examples.get("real_sample_required")
+            require(type(applicable) is bool and type(real_required) is bool,
+                    f"{fid}: example applicability and real sample requirement must be explicit")
+            require(not real_required or applicable,f"{fid}: real sample cannot be excluded")
+            if applicable:
+                require(type(examples.get("aesthetic_score")) is int and examples["aesthetic_score"]==5,
+                        f"{fid}: example visual aesthetics must be excellent (5)")
+                require(examples.get("task_relevant") is True and examples.get("truthful_representation") is True,
+                        f"{fid}: example task relevance or truthfulness failed")
+                require(isinstance(examples.get("reviewer_notes"),str) and bool(examples["reviewer_notes"].strip()),
+                        f"{fid}: concrete example visual criticism and selection notes required")
+                assets=examples.get("assets")
+                require(isinstance(assets,list) and bool(assets),f"{fid}: example assets required")
+                asset_paths=[]
+                for asset in assets:
+                    asset_paths.append(artifact(root,asset,f"{fid} example asset"))
+                    require(asset.get("kind") in ("real","illustration"),f"{fid}: example asset kind required")
+                    require(all(isinstance(asset.get(k),str) and bool(asset[k].strip())
+                                for k in ("origin","license_or_permission","description")),
+                            f"{fid}: example asset provenance and license required")
+                    require(asset.get("permission_confirmed") is True,
+                            f"{fid}: example asset permission not confirmed")
+                require(len(set(asset_paths))==len(asset_paths),f"{fid}: example assets must be distinct")
+                require(not real_required or any(a["kind"]=="real" for a in assets),
+                        f"{fid}: real sample required; toy-only illustration not acceptable")
+            else:
+                require(isinstance(examples.get("not_applicable_reason"),str) and
+                        bool(examples["not_applicable_reason"].strip()),
+                        f"{fid}: justification required for no representative visual example")
         checks=fig.get("checks")
         require(isinstance(checks,dict) and all(checks.get(k) is True for k in CHECKS),
                 f"{fid}: a technical check is missing or failed")
@@ -133,7 +165,7 @@ def validate(root, rec):
     return len(figures)
 
 def template():
-    return {"schema":2,"manuscript":{"path":"","sha256":""},
+    return {"schema":3,"manuscript":{"path":"","sha256":""},
             "review":{"mode":"unverified","reviewer":"","round":0,"inspected_compiled_pdf":False},
             "figures":[{"id":"fig1","role":"main_pipeline",
                         "source":{"path":"","sha256":""},"render":{"path":"","sha256":""},
@@ -146,6 +178,10 @@ def template():
                         "comparison":{"blind_to_producer_preference":False,"notes":"",
                                       "reference":None,"no_reference_reason":"",
                                       "matches_reference_quality":False},
+                        "example_review":{"applicable":None,"real_sample_required":None,
+                                          "assets":[],"aesthetic_score":0,"task_relevant":False,
+                                          "truthful_representation":False,"reviewer_notes":"",
+                                          "not_applicable_reason":""},
                         "blockers":["unreviewed"],"notes":""}]}
 
 def main():

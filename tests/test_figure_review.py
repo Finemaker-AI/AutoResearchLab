@@ -13,7 +13,7 @@ def artifact(root,path,content):
     return {"path":path,"sha256":hashlib.sha256(content).hexdigest()}
 
 def reviewed(root):
-    return {"schema":2,"manuscript":artifact(root,"paper/demo.pdf",b"synthetic test PDF placeholder"),
+    return {"schema":3,"manuscript":artifact(root,"paper/demo.pdf",b"synthetic test PDF placeholder"),
             "review":{"mode":"independent_agent","reviewer":"toy reviewer","round":1,"inspected_compiled_pdf":True},
             "figures":[{"id":"fig1","role":"main_pipeline",
                         "source":artifact(root,"paper/fig1.svg",b"synthetic editable placeholder"),
@@ -29,6 +29,14 @@ def reviewed(root):
                         "main_checks":{k:True for k in gate.MAIN_CHECKS},
                         "comparison":{"blind_to_producer_preference":True,"notes":"Toy comparison only.",
                                       "reference":None,"no_reference_reason":"No prior reference for toy."},
+                        "example_review":{"applicable":True,"real_sample_required":True,
+                                          "aesthetic_score":5,"task_relevant":True,
+                                          "truthful_representation":True,"reviewer_notes":"Toy fixture only.",
+                                          "assets":[dict(artifact(root,"paper/sample.png",b"synthetic fixture"),
+                                                         kind="real",origin="synthetic unit-test input",
+                                                         license_or_permission="test fixture only",
+                                                         description="Synthetic unit-test placeholder; not a real image.",
+                                                         permission_confirmed=True)]},
                         "blockers":[],"notes":"Synthetic fixture only: demonstrates required records, not real review."}]}
 
 def test_valid_record(tmp_path):
@@ -39,14 +47,20 @@ def test_valid_record(tmp_path):
     ("bad-check","technical check"),("blocker","blockers"),("no-inspection","final-size"),
     ("stale-render","stale artifact hash"),("stale-paper","stale artifact hash"),
     ("escaped-path","relative"),("no-figure","no figures"),("duplicate","unique"),
-    ("missing-notes","notes"),("ordinary-main","excellent"),("legacy","schema 2"),
+    ("missing-notes","notes"),("ordinary-main","excellent"),("legacy","schema 3"),
     ("missing-authoring","workflow"),("required-skill-skipped","required architecture skill"),
     ("wrong-editable-format","required editable source format"),
     ("missing-alternatives","two rendered"),("duplicate-alternatives","distinct"),
     ("stale-alternative","stale artifact hash"),("wrong-selection","selected design"),
     ("table-substitute","visual comparison"),("user-rejection","user-feedback"),
     ("biased-review","producer preference"),("reference-missing","reference availability"),
-    ("reference-failed","reference visual quality")])
+    ("reference-failed","reference visual quality"),
+    ("no-example-review","example visual review"),("bad-example-style","example visual aesthetics"),
+    ("toy-only","real sample required"),("no-provenance","provenance and license"),
+    ("no-permission","permission not confirmed"),("not-relevant","task relevance or truthfulness"),
+    ("misleading-example","task relevance or truthfulness"),("no-example-critique","criticism"),
+    ("stale-example","stale artifact hash"),("waive-real-example","real sample cannot be excluded"),
+    ("no-example-reason","justification")])
 def test_regression_failures(tmp_path,scenario,message):
     d=reviewed(tmp_path); f=d["figures"][0]
     if scenario=="missing-main": f["role"]="results"
@@ -81,7 +95,26 @@ def test_regression_failures(tmp_path,scenario,message):
     elif scenario=="reference-failed":
         f["comparison"]["reference"]=artifact(tmp_path,"paper/reference.svg",b"toy prior reference")
         f["comparison"]["matches_reference_quality"]=False
+    elif scenario=="no-example-review":del f["example_review"]
+    elif scenario=="bad-example-style":f["example_review"]["aesthetic_score"]=4
+    elif scenario=="toy-only":f["example_review"]["assets"][0]["kind"]="illustration"
+    elif scenario=="no-provenance":f["example_review"]["assets"][0]["license_or_permission"]=""
+    elif scenario=="no-permission":f["example_review"]["assets"][0]["permission_confirmed"]=False
+    elif scenario=="not-relevant":f["example_review"]["task_relevant"]=False
+    elif scenario=="misleading-example":f["example_review"]["truthful_representation"]=False
+    elif scenario=="no-example-critique":f["example_review"]["reviewer_notes"]=""
+    elif scenario=="stale-example":(tmp_path/"paper/sample.png").write_bytes(b"changed")
+    elif scenario=="waive-real-example":f["example_review"]["applicable"]=False
+    elif scenario=="no-example-reason":
+        f["example_review"]["applicable"]=False
+        f["example_review"]["real_sample_required"]=False
     with pytest.raises(ValueError,match=message):gate.validate(tmp_path,d)
+
+def test_no_example_for_abstract_paper(tmp_path):
+    d=reviewed(tmp_path)
+    d["figures"][0]["example_review"]={"applicable":False,"real_sample_required":False,
+                                      "not_applicable_reason":"Toy abstract-theory fixture; no input example."}
+    assert gate.validate(tmp_path,d)==1
 
 def test_template_not_passed(tmp_path):
     with pytest.raises(ValueError):gate.validate(tmp_path,gate.template())
