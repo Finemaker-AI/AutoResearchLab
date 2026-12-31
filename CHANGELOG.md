@@ -1,5 +1,10 @@
 # Changelog
 
+## Visual-design feedback safeguards
+
+- Require a source-candidate contact sheet, outcome-blind illustrative selection, verified display transformations, semantic visual vocabulary, connector/text inventory, and structural redesign of inappropriate result charts. Explicit visual rejection reopens the version and user approval stays separate from technical checks.
+
+
 ## 0.1.0
 - Agent-native workflow, portable skills, local queue, offline GPU planning, and evidence manifests.
 
