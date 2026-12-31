@@ -6,6 +6,7 @@ import math
 from pathlib import Path, PurePosixPath
 import re
 from research import project
+from plot_execution import validate_plot_execution
 
 RUBRIC = ("clarity", "composition", "consistency", "professional_polish")
 CHECKS = ("semantic_correctness", "final_size_legibility", "no_overlap_or_clipping",
@@ -67,6 +68,7 @@ def validate(root, rec):
         require(isinstance(fig.get("role"),str) and bool(fig["role"].strip()),f"{fid}: role required")
         source=artifact(root,fig.get("source"),fid+" editable source")
         artifact(root,fig.get("render"),fid+" reviewed render")
+        validate_plot_execution(root, fig, artifact)
         width=fig.get("reviewed_width_mm")
         require(type(width) in (int,float) and math.isfinite(width) and 0<width<=500,
                 f"{fid}: actual reviewed width in mm required")

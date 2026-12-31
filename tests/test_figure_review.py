@@ -118,3 +118,27 @@ def test_no_example_for_abstract_paper(tmp_path):
 
 def test_template_not_passed(tmp_path):
     with pytest.raises(ValueError):gate.validate(tmp_path,gate.template())
+
+
+def test_designated_plot_missing_receipt_is_blocked(tmp_path):
+    from test_plot_execution import fixture
+    d=reviewed(tmp_path); plot=fixture(tmp_path)
+    # Supply unrelated visual checks; gate must fail on missing execution evidence first.
+    plot['authoring']={'executable_helper_required':True,'skill_name':'synthetic helper'}
+    del plot['plot_execution']
+    d['figures'].append(plot)
+    with pytest.raises(ValueError,match='required plotting execution record missing'):
+        gate.validate(tmp_path,d)
+
+
+def test_designated_plot_and_visual_checks_both_required(tmp_path):
+    from test_plot_execution import fixture
+    d=reviewed(tmp_path); plot=fixture(tmp_path)
+    plot.update(reviewed_width_mm=85,paper_page=2,inspected_at_final_size=True,
+                scores={k:4 for k in gate.RUBRIC},checks={k:True for k in gate.CHECKS},
+                blockers=[],notes='Synthetic visual review fixture only.')
+    d['figures'].append(plot)
+    assert gate.validate(tmp_path,d)==2
+    plot['scores']['professional_polish']=3
+    with pytest.raises(ValueError, match='rubric'):
+        gate.validate(tmp_path,d)

@@ -35,3 +35,5 @@ description: Gate scientific manuscripts on a complete overview figure, truthful
 For quantitative plots using a user-designated executable plotting Skill, inspect the real run receipt and source showing the helper actually loaded and called, its version/hash and local environment, matching input/output hashes and independent redraw. Check this in addition to visual appearance; reading documentation alone cannot establish executable use. Do not manufacture proof or silently substitute a generic plotting script for a mandated helper. Separate pure visual-reference instructions from an executable tool.
 
 When a PI or user gives recurring visual feedback, route the root cause through the feedback-to-skill workflow so future papers benefit.
+
+For designated executable quantitative plotting helpers, follow docs/PLOT_EXECUTION_RECEIPT.md. Freeze the requirement in the protocol and populate the private per-figure plot_execution declaration and actual independent-redraw receipts; the checker verifies artifact bindings, not beauty or execution truth. Reference-only use cannot clear a required helper declaration.
