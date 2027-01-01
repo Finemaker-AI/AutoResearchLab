@@ -42,9 +42,11 @@ def artifact(root, item, label):
     require(h.hexdigest()==sha.lower(), f"{label}: stale artifact hash")
     return path
 
+from palette_review import validate as validate_palette_review
+
 def validate(root, rec):
-    require(isinstance(rec,dict) and type(rec.get("schema")) is int and rec["schema"]==3,
-            "review schema 3 required; historical records need a fresh review, not invented fields")
+    require(isinstance(rec,dict) and type(rec.get("schema")) is int and rec["schema"] in (3,4),
+            "review schema 3 or 4 required; do not invent historical fields")
     paper=artifact(root,rec.get("manuscript"),"manuscript")
     require(paper.suffix.lower()==".pdf","manuscript: compiled PDF required")
     review=rec.get("review")
@@ -164,10 +166,16 @@ def validate(root, rec):
         require(fig.get("blockers")==[],f"{fid}: unresolved blockers")
         require(isinstance(fig.get("notes"),str) and bool(fig["notes"].strip()),
                 f"{fid}: specific reviewer notes required")
+    palette = rec.get("palette_review")
+    require(rec["schema"] != 4 or palette is not None, "required palette review missing")
+    if palette is not None:
+        path = artifact(root,palette,"palette review record")
+        validate_palette_review(root,json.loads(path.read_text(encoding="utf-8-sig")),
+                                rec["manuscript"],{f["id"]:f["render"] for f in figures})
     return len(figures)
 
 def template():
-    return {"schema":3,"manuscript":{"path":"","sha256":""},
+    return {"schema":4,"manuscript":{"path":"","sha256":""},
             "review":{"mode":"unverified","reviewer":"","round":0,"inspected_compiled_pdf":False},
             "figures":[{"id":"fig1","role":"main_pipeline",
                         "source":{"path":"","sha256":""},"render":{"path":"","sha256":""},

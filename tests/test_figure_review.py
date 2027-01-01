@@ -142,3 +142,15 @@ def test_designated_plot_and_visual_checks_both_required(tmp_path):
     plot['scores']['professional_polish']=3
     with pytest.raises(ValueError, match='rubric'):
         gate.validate(tmp_path,d)
+
+def test_new_schema_requires_palette_review(tmp_path):
+    import json
+    from test_palette_review import fixture
+    r = reviewed(tmp_path)
+    r["schema"] = 4
+    with pytest.raises(ValueError,match="palette review missing"):
+        gate.validate(tmp_path,r)
+    palette = fixture(tmp_path,r["manuscript"],r["figures"][0]["render"])
+    r["palette_review"] = artifact(tmp_path,"palette_review.json",json.dumps(palette).encode())
+    assert gate.validate(tmp_path,r)==1
+    assert gate.template()["schema"]==4
