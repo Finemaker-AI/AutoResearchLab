@@ -8,6 +8,7 @@ import argparse
 import json
 import math
 from pathlib import Path
+from native_generation_probe import assess
 
 
 def _bool(value, name):
@@ -106,6 +107,15 @@ def classify(record):
         return {**base, "status": "protocol_not_frozen"}
     if not _bool(record.get("evidence_verified"), "evidence_verified"):
         return {**base, "status": "evidence_unverified"}
+
+    # The flag is mandatory for new matched native-generation protocols; legacy
+    # records without the flag retain their original behavior.
+    required = _bool(record.get("native_generation_full_training", False),
+                     "native_generation_full_training")
+    if required or "native_generation_probe" in record:
+        probe = assess(record.get("native_generation_probe"))
+        if probe["status"] != "native_probe_allows_full_training":
+            return {**base, "status": probe["status"], "native_generation_probe": probe}
 
     gates = record.get("competence")
     if not isinstance(gates, list):
