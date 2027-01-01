@@ -32,6 +32,7 @@ def init(path, question):
         "Admission is not execution permission or scientific evidence.\n", encoding="utf-8")
     (path / "peer_review_required.json").write_text('{"schema": 2, "required": true}\n', encoding="utf-8")
     (path / "evidence_readiness_required.json").write_text('{"schema": 3, "required": true}\n', encoding="utf-8")
+    (path / "manuscript_reporting_required.json").write_text('{"schema": 4, "required": true}\n', encoding="utf-8")
     (path / "decisions.md").write_text("# Decision log\n\nRecord protocol changes and negative results.\n", encoding="utf-8")
 
 def hashes(path):

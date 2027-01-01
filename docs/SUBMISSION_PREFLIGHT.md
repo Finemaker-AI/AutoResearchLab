@@ -36,4 +36,6 @@ Compute candidate fingerprint with `python scripts/submission_preflight.py diges
 
 For historical schema-2 manuscripts use submission record schema 2 and bind the actual cleared peer_review_revision artifact (see docs/PEER_REVIEW_REVISION.md). Exact final main/supplement bytes must match the independently re-reviewed revision. Schema 1 is historical only; new project marker or original manuscript-process schema 6 requires schema 2. No inference of scientific acceptance from the package check.
 
-New projects use submission schema 3, retaining all independent peer-review checks and adding the evidence_readiness artifact bound to the same final pair (docs/EVIDENCE_READINESS.md). Schema 2 remains historical; new project marker or process schema 7 forbids a downgrade.
+Previous schema-3 projects use submission schema 3, retaining all independent peer-review checks and adding the evidence_readiness artifact bound to the same final pair (docs/EVIDENCE_READINESS.md). Schema 2 remains historical; new project marker or process schema 7 forbids a downgrade.
+
+New projects use schema 4, preserving schema-3 evidence-readiness and peer-review checks and requiring manuscript_reporting artifact bound to the exact final PDF and supplement. Prior schemas remain historical. See docs/MANUSCRIPT_REPORTING.md.

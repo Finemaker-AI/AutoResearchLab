@@ -18,3 +18,7 @@ Before final packaging, require the cleared independent peer-review revision rec
 ## Reviewer-driven scientific readiness
 
 Load [evidence-readiness](../evidence-readiness/SKILL.md) at question selection, before confirmatory outcomes, and before drafting. Evidence-readiness requires strongest and closest comparators including inexpensive alternatives, direct mechanism evidence and matched controls, absolute/end-to-end/real-use scope, all denominators, independent selection/uncertainty, output validity and exact reproduction. Independently lock the prospective plan and recheck final evidence, not just polished narrative. A failed or missing critical result remains pending. See docs/EVIDENCE_READINESS.md; new final handoffs require its bound record.
+
+## Method identity and complete seed reporting
+
+Load [manuscript-reporting](../manuscript-reporting/SKILL.md). Method paper title is canonical method name or genuine short acronym followed by colon and evidence-scoped mechanism/task; verify literature collision first, unify name and real code-arm mapping throughout. Main results aggregate all completed predeclared seeds with meaningful seed dispersion/count; include every per-seed/adverse/failed/incomplete and exploratory result in supplement, never choose best seed or retrospectively claim fixed. See docs/MANUSCRIPT_REPORTING.md and final independent reporting record; scientific-readiness and peer-review still apply.

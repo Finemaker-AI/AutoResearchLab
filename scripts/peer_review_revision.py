@@ -11,6 +11,9 @@ from claim_review import artifact, nonempty, require
 ROLES = ("novelty_method", "evidence_reproducibility", "writing_figures")
 SEVERITIES = ("critical", "major", "minor")
 MAX_ROUNDS = 3
+MAX_STRONG_ROUNDS = 12
+RUBRIC = "internal-five-point-v1"
+RATINGS = {1:"Strong Reject",1.5:"Reject",2:"Reject",2.5:"Weak Reject",3:"Borderline",3.5:"Weak Accept",4:"Accept",4.5:"Accept",5:"Strong Accept"}
 
 def digest(obj):
     return hashlib.sha256(json.dumps(obj, sort_keys=True, ensure_ascii=False,
@@ -33,13 +36,27 @@ def snapshot(root, obj):
         require(supp != main and supp.suffix.lower() in (".zip", ".pdf"), "distinct supplement required")
     return {k: (obj[k]["sha256"].lower() if obj[k] is not None else None) for k in obj}
 
-def validate(root, record, manuscript=None, supplement=None, *, bind_package=False):
-    require(isinstance(record, dict) and type(record.get("schema")) is int and record["schema"] == 1,
-            "peer-review schema 1 required")
+def rating(obj,label):
+    value=obj.get("rating")
+    fields(value,("recommendation","reason"),label+" rating")
+    score=value.get("score")
+    require(type(score) in (int,float) and score in RATINGS and RATINGS[score]==value["recommendation"],
+            label+": fixed five-point recommendation required")
+    return score
+
+def validate(root, record, manuscript=None, supplement=None, *, bind_package=False, require_strong=False):
+    require(isinstance(record, dict) and type(record.get("schema")) is int and record["schema"] in (1,2),
+            "peer-review schema 1 (historical) or 2 required")
+    strong=record["schema"]==2
+    require(not require_strong or strong,"new manuscripts require Strong Accept peer-review schema 2")
     fields(record, ("author_id", "ac_id"), "review roles")
     require(record["author_id"] != record["ac_id"], "AC must be distinct from author")
     require(record.get("status") == "cleared", "peer review still pending")
-    require(type(record.get("max_rounds")) is int and 1 <= record["max_rounds"] <= MAX_ROUNDS,
+    if strong:
+        require(record.get("rubric")==RUBRIC and record.get("target")=="Strong Accept","fixed Strong Accept rubric required")
+        fields(record,("campaign_budget","stop_rules"),"bounded campaign")
+    limit=MAX_STRONG_ROUNDS if strong else MAX_ROUNDS
+    require(type(record.get("max_rounds")) is int and 1 <= record["max_rounds"] <= limit,
             "bounded peer-review rounds required")
     rounds = listof(record.get("rounds"), "rounds")
     require(1 <= len(rounds) <= record["max_rounds"], "missing or excess review rounds")
@@ -53,6 +70,8 @@ def validate(root, record, manuscript=None, supplement=None, *, bind_package=Fal
     carry = {}
     previous = None
     outstanding = {}
+    previous_reviewers=None
+    progress_hashes=set()
     def receipt(obj, label):
         p = artifact(root, obj.get("receipt"), label)
         h = obj["receipt"]["sha256"].lower()
@@ -73,6 +92,17 @@ def validate(root, record, manuscript=None, supplement=None, *, bind_package=Fal
         require(obj.get("reviewed_digest") == input_digest, f"{label}: stale snapshot")
         ids.add(obj["reviewer_id"]); executions.add(obj["execution_id"])
         receipt(obj, label)
+        if strong: rating(obj,label)
+    def replacements(old,new,rows):
+        require(isinstance(rows,list),"reviewer replacement ledger required")
+        expected={role:(old[role],new[role]) for role in ROLES if old[role]!=new[role]} if old is not None else {}
+        require(len(rows)==len(expected) and {r.get("role") for r in rows}==set(expected),
+                "every reviewer replacement must be explained; no score resampling")
+        for row in rows:
+            fields(row,("role","from","to","reason"),"reviewer replacement")
+            require((row["from"],row["to"])==expected[row["role"]] and row.get("basis") in ("expertise","unavailability")
+                    and row.get("approved_by")==record["ac_id"],"reviewer replacement requires independent AC and expertise/unavailability")
+            receipt(row,"reviewer replacement approval")
     for n, rnd in enumerate(rounds, 1):
         require(isinstance(rnd, dict) and type(rnd.get("round")) is int and rnd["round"] == n,
                 "rounds must be sequential")
@@ -99,12 +129,16 @@ def validate(root, record, manuscript=None, supplement=None, *, bind_package=Fal
                     require(carry[key] == item, "carried issue altered or downgraded")
                 issues[key] = item; byrole[role].add(key); seen_issues.add(key)
         require(set(carry) <= set(issues), "unresolved issues disappeared")
+        if strong:
+            current={r["role"]:r["reviewer_id"] for r in reviews}
+            replacements(previous_reviewers,current,rnd.get("initial_replacements"))
         ac = rnd.get("ac")
         fields(ac, ("summary", "priorities", "disagreements"), "AC synthesis")
         require(ac.get("actor_id") == record["ac_id"], "wrong AC identity")
         require(sorted(listof(ac.get("issue_ids"), "AC issue IDs")) == sorted(issues), "AC must cover every issue exactly")
         require(ac.get("reviewed_digest") == digest(reviews), "stale AC synthesis")
         receipt(ac, "AC synthesis")
+        if strong: rating(ac,"AC synthesis")
         revision = rnd.get("revision")
         require(isinstance(revision, dict), "author revision required")
         require(revision.get("author_id") == record["author_id"], "wrong author identity")
@@ -125,6 +159,21 @@ def validate(root, record, manuscript=None, supplement=None, *, bind_package=Fal
             ev = listof(r.get("evidence"), "response evidence")
             require(bool(ev), "author response evidence required")
             for e in ev: artifact(root,e,"author response evidence")
+        if strong:
+            fields(revision,("material_progress","research_or_revision_evidence"),"author substantive progress")
+            already_strong=(n==1 and not issues and rating(ac,"AC synthesis")==5
+                            and all(rating(r,"specialist review")==5 for r in reviews))
+            require(draft!=revised or already_strong,"Strong Accept review must not resample unchanged manuscript")
+            progress=listof(revision.get("progress_evidence"),"substantive revision evidence")
+            if draft!=revised:
+                require(bool(progress),"substantive revision requires actual new progress evidence")
+            prior_hashes=set(progress_hashes)
+            for item in progress:
+                path=artifact(root,item,"actual substantive progress evidence")
+                require(path not in snapshot_paths and path not in receipts,"progress evidence cannot be manuscript or review alone")
+                progress_hashes.add(item["sha256"].lower())
+            if draft!=revised:
+                require(bool(progress_hashes-prior_hashes),"no new substantive evidence; do not re-review merely to change score")
         if any(r["action"] == "revised" for r in responses):
             require(draft != revised, "claimed revision did not change reviewed bytes")
         rechecks = listof(rnd.get("rechecks"), "rechecks")
@@ -149,6 +198,26 @@ def validate(root, record, manuscript=None, supplement=None, *, bind_package=Fal
                 item=issue(item); key=item["id"]
                 require(key not in seen_issues and key not in new_ids, "new issue ID must be unique")
                 new_ids.add(key); outstanding[key]=item; seen_issues.add(key)
+        if strong:
+            checked={r["role"]:r["reviewer_id"] for r in rechecks}
+            replacements(current,checked,rnd.get("recheck_replacements"))
+            previous_reviewers=checked
+            final_ac=rnd.get("final_ac")
+            fields(final_ac,("summary","disagreements","decision_reason"),"final AC synthesis")
+            require(final_ac.get("actor_id")==record["ac_id"],"wrong final AC identity")
+            require(final_ac.get("reviewed_digest")==digest({"revision":revision,"rechecks":rechecks}),
+                    "stale final AC synthesis")
+            receipt(final_ac,"final AC synthesis")
+            ac_score=rating(final_ac,"final AC")
+            require(all(final_ac.get(k) is True for k in ("dissent_retained","science_and_gates_checked")),
+                    "final AC must consider dissent and actual science")
+            target=(ac_score==5 and all(rating(r,"independent recheck")==5 for r in rechecks)
+                    and not any(i["severity"] in ("critical","major") for i in outstanding.values()))
+            if n<len(rounds):
+                require(not target and final_ac.get("decision")=="continue","continued review needs genuine unmet target")
+                fields(final_ac,("next_action",),"next substantive review action")
+            else:
+                require(target and final_ac.get("decision")=="strong_accept","Strong Accept target not reached; remain pending or parked")
         carry=outstanding.copy(); previous=revised
     require(not (receipts & (snapshot_paths | diff_paths)), "review receipts must be distinct from snapshots and diff")
     require(not any(i["severity"] in ("critical","major") for i in outstanding.values()),
@@ -167,7 +236,8 @@ def validate(root, record, manuscript=None, supplement=None, *, bind_package=Fal
             "final_snapshot":previous}
 
 def template():
-    return {"schema":1,"status":"pending","author_id":"","ac_id":"","max_rounds":2,
+    return {"schema":2,"status":"pending","author_id":"","ac_id":"","max_rounds":4,
+            "rubric":RUBRIC,"target":"Strong Accept","campaign_budget":"","stop_rules":"",
             "rounds":[],"pending_minor":[],"final_note":""}
 
 def main():

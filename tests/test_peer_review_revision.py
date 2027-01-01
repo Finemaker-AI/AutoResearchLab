@@ -138,3 +138,93 @@ def test_second_round_resolves_preserved_issue(tmp_path):
         else: x["decisions"][0]["status"]="resolved"
     r["rounds"].append(b)
     assert gate.validate(tmp_path,r)["rounds"]==2
+
+
+def rate(score):
+    return {"score":score,"recommendation":gate.RATINGS[score],"reason":"Synthetic fixture rating, not a real recommendation."}
+
+def upgrade_strong(root,rec):
+    rec.update(schema=2,rubric=gate.RUBRIC,target="Strong Accept",campaign_budget="toy bound",stop_rules="toy stop")
+    for rnd in rec["rounds"]:
+        for x in rnd["reviews"]:x["rating"]=rate(3.5)
+        rnd["ac"]["rating"]=rate(3.5)
+        rnd["revision"]["material_progress"]="fixture change"
+        rnd["revision"]["research_or_revision_evidence"]="fixture evidence"
+        rnd["revision"]["progress_evidence"]=[rnd["revision"]["diff"]]
+        rnd["initial_replacements"]=[];rnd["recheck_replacements"]=[]
+        for x in rnd["rechecks"]:x["rating"]=rate(5)
+        rnd["final_ac"]={"actor_id":rec["ac_id"],"rating":rate(5),"summary":"fixture","disagreements":"fixture",
+            "decision_reason":"fixture","dissent_retained":True,"science_and_gates_checked":True,
+            "decision":"strong_accept","receipt":asset(root,f"review/strong-ac-{rnd['round']}.txt")}
+    update_strong_digests(rec)
+    return rec
+
+def update_strong_digests(rec):
+    for rnd in rec["rounds"]:
+        starts={k:v["sha256"] if v else None for k,v in rnd["draft"].items()}
+        for rv in rnd["reviews"]:rv["reviewed_digest"]=gate.digest(starts)
+        rnd["ac"]["reviewed_digest"]=gate.digest(rnd["reviews"])
+        rnd["revision"]["reviewed_digest"]=gate.digest({"reviews":rnd["reviews"],"ac":rnd["ac"]})
+        for rc in rnd["rechecks"]:rc["reviewed_digest"]=gate.digest(rnd["revision"])
+        rnd["final_ac"]["reviewed_digest"]=gate.digest({"revision":rnd["revision"],"rechecks":rnd["rechecks"]})
+
+def strong_fixture(root,final_main=None,final_supp=None):
+    return upgrade_strong(root,fixture(root,final_main,final_supp))
+
+def test_strong_accept_clearance_and_legacy_boundary(tmp_path):
+    legacy=fixture(tmp_path)
+    with pytest.raises(ValueError,match="Strong Accept peer-review schema 2"):
+        gate.validate(tmp_path,legacy,require_strong=True)
+    rec=upgrade_strong(tmp_path,legacy)
+    assert gate.validate(tmp_path,rec,require_strong=True)["rounds"]==1
+
+@pytest.mark.parametrize("case,match",[
+ ("weak_accept","Strong Accept target not reached"),("ac_accept","Strong Accept target not reached"),
+ ("unresolved_major","Strong Accept target not reached"),("rubric","fixed Strong Accept rubric"),
+ ("wrong_rating","fixed five-point"),("missing_final_ac","final AC synthesis"),
+ ("new_reviewer","replacement"),("score_shopping","replacement requires"),
+ ("unchanged","must not resample unchanged"),("no_action","Strong Accept target not reached"),
+ ("no_real_science","must consider dissent and actual science"),("missing_progress","actual new progress evidence"),
+])
+def test_strong_review_rejects(tmp_path,case,match):
+    rec=strong_fixture(tmp_path);r=rec["rounds"][0]
+    if case=="weak_accept":r["rechecks"][0]["rating"]=rate(3.5)
+    elif case=="ac_accept":r["final_ac"]["rating"]=rate(4.0)
+    elif case=="unresolved_major":r["rechecks"][0]["decisions"][0]["status"]="unresolved"
+    elif case=="rubric":rec["rubric"]="changed"
+    elif case=="wrong_rating":r["rechecks"][0]["rating"]["recommendation"]="Weak Accept"
+    elif case=="missing_final_ac":r["final_ac"].pop("summary")
+    elif case=="new_reviewer":r["rechecks"][0]["reviewer_id"]="random replacement"
+    elif case=="score_shopping":
+        r["rechecks"][0]["reviewer_id"]="random replacement"
+        r["recheck_replacements"]=[{"role":gate.ROLES[0],"from":"r1","to":"random replacement","reason":"toy",
+            "basis":"score increase","approved_by":"ac","receipt":asset(tmp_path,"bad_reviewer.txt")}]
+    elif case=="unchanged":r["revision"]["snapshot"]=r["draft"]
+    elif case=="no_action":r["final_ac"]["decision"]="park"
+    elif case=="no_real_science":r["final_ac"]["science_and_gates_checked"]=False
+    elif case=="missing_progress":r["revision"]["progress_evidence"]=[]
+    update_strong_digests(rec)
+    with pytest.raises(ValueError,match=match):gate.validate(tmp_path,rec,require_strong=True)
+
+def test_substantive_second_round_reaches_target(tmp_path):
+    import copy
+    r=strong_fixture(tmp_path);a=r["rounds"][0]
+    a["rechecks"][0]["rating"]=rate(3.5)
+    a["final_ac"]["rating"]=rate(3.5);a["final_ac"]["decision"]="continue";a["final_ac"]["next_action"]="fixture additional analysis"
+    b=copy.deepcopy(a);b["round"]=2;b["draft"]=a["revision"]["snapshot"]
+    for i,x in enumerate(b["reviews"]):
+        x["execution_id"]=f"second-initial-{i}";x["receipt"]=asset(tmp_path,f"review/strong-initial-{i}.txt");x["issues"]=[]
+    b["ac"]["issue_ids"]=[];b["ac"]["receipt"]=asset(tmp_path,"review/strong-ac-round2.txt")
+    b["revision"]["snapshot"]={"main":asset(tmp_path,"review/strong-revised-round2.pdf"),"supplement":None}
+    b["revision"]["diff"]=asset(tmp_path,"review/strong-diff-round2.txt");b["revision"]["responses"]=[]
+    b["revision"]["progress_evidence"]=[b["revision"]["diff"]]
+    for i,x in enumerate(b["rechecks"]):
+        x["execution_id"]=f"second-recheck-{i}";x["receipt"]=asset(tmp_path,f"review/strong-recheck-{i}.txt")
+        x["decisions"]=[];x["rating"]=rate(5)
+    b["final_ac"]["receipt"]=asset(tmp_path,"review/strong-final-round2.txt")
+    b["final_ac"]["rating"]=rate(5);b["final_ac"]["decision"]="strong_accept"
+    r["rounds"].append(b);update_strong_digests(r)
+    assert gate.validate(tmp_path,r,require_strong=True)["rounds"]==2
+    b["revision"]["snapshot"]=b["draft"];update_strong_digests(r)
+    with pytest.raises(ValueError,match="must not resample unchanged"):
+        gate.validate(tmp_path,r,require_strong=True)

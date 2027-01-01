@@ -53,3 +53,7 @@ New manuscripts require the independent blind reviewer/revision gate in docs/PEE
 ### Reviewer-driven readiness
 
 New studies must lock and independently review the [evidence-readiness skill](skills/evidence-readiness/SKILL.md) before confirmatory outcomes, and bind actual results to final manuscript and supplement using docs/EVIDENCE_READINESS.md. This prospective evidence gate complements independent manuscript review and never substitutes for demonstrated science.
+
+### Method name and seed reporting
+
+Use [manuscript-reporting](skills/manuscript-reporting/SKILL.md) and docs/MANUSCRIPT_REPORTING.md for literature-checked method titles, consistent names and exact original code-arm mapping, all-predeclared-seed main summaries and complete per-seed supplementary records. Final reporting review binds to the exact package.

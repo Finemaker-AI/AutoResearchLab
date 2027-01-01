@@ -19,6 +19,7 @@ import zipfile
 from claim_review import artifact, nonempty, require
 from peer_review_revision import validate as validate_peer_review
 from evidence_readiness import validate as validate_evidence_readiness
+from manuscript_reporting import validate as validate_reporting
 
 CHECKS = ("official_current", "template_source", "all_typography", "page_layout",
           "section_heading_style", "line_numbers", "anonymity", "supplement_content",
@@ -256,9 +257,9 @@ def digest(record):
     return hashlib.sha256(json.dumps({k:v for k,v in record.items() if k!="review"},
                     sort_keys=True,ensure_ascii=False,separators=(",",":"),allow_nan=False).encode()).hexdigest()
 
-def validate(root,record,manuscript=None,*,approvals=True,require_supplement=False,require_peer_review=False,require_evidence_readiness=False):
-    require(isinstance(record,dict) and type(record.get("schema")) is int and record["schema"] in (1,2,3),
-            "submission record schema 1/2 (historical) or 3 required")
+def validate(root,record,manuscript=None,*,approvals=True,require_supplement=False,require_peer_review=False,require_evidence_readiness=False,require_manuscript_reporting=False):
+    require(isinstance(record,dict) and type(record.get("schema")) is int and record["schema"] in (1,2,3,4),
+            "submission record schema 1/2/3 (historical) or 4 required")
     pp=artifact(root,record.get("policy"),"venue policy")
     policy=validate_policy(root,json.loads(pp.read_text(encoding="utf-8-sig")))
     rel=safe_rel(record.get("submission_dir")); folder=root.joinpath(*rel.parts)
@@ -275,7 +276,10 @@ def validate(root,record,manuscript=None,*,approvals=True,require_supplement=Fal
     # A portable project may pass a nested paper directory as --root.
     marked=False
     evidence_marked=False
+    reporting_marked=False
     for parent in (root,*root.parents):
+        if (parent/"manuscript_reporting_required.json").exists():
+            reporting_marked=True
         if (parent/"evidence_readiness_required.json").exists():
             evidence_marked=True
         if (parent/"peer_review_required.json").exists():
@@ -287,15 +291,23 @@ def validate(root,record,manuscript=None,*,approvals=True,require_supplement=Fal
     if peer is not None:
         peer_path=artifact(root,peer,"peer-review revision record")
         require(peer_path.parent!=folder,"private peer review must remain outside submission directory")
-        validate_peer_review(root,json.loads(peer_path.read_text(encoding="utf-8-sig")),record["main"],supp,bind_package=True)
+        validate_peer_review(root,json.loads(peer_path.read_text(encoding="utf-8-sig")),record["main"],supp,bind_package=True,require_strong=record["schema"]>=4)
     ev=record.get("evidence_readiness")
-    require(not (require_evidence_readiness or evidence_marked) or record["schema"]==3,
+    require(not (require_evidence_readiness or evidence_marked) or record["schema"]>=3,
             "new manuscripts require submission schema 3")
     require(record["schema"]<3 or ev is not None,"required evidence-readiness record missing")
     if ev is not None:
         ev_path=artifact(root,ev,"evidence-readiness record")
         require(ev_path.parent!=folder,"private evidence-readiness must remain outside submission directory")
         validate_evidence_readiness(root,json.loads(ev_path.read_text(encoding="utf-8-sig")),record["main"],supp,bind_package=True)
+    reporting=record.get("manuscript_reporting")
+    require(not (require_manuscript_reporting or reporting_marked) or record["schema"]==4,
+            "new manuscripts require submission schema 4")
+    require(record["schema"]<4 or reporting is not None,"required manuscript reporting record missing")
+    if reporting is not None:
+        rp=artifact(root,reporting,"manuscript reporting record")
+        require(rp.parent!=folder,"private manuscript reporting record must remain outside submission directory")
+        validate_reporting(root,json.loads(rp.read_text(encoding="utf-8-sig")),record["main"],supp,bind_package=True)
     expected={"main.pdf"}; hashes={}
     refs=record.get("supplement_references",[])
     require(isinstance(refs,list),"supplement reference list")

@@ -22,3 +22,7 @@ The digest binds the whole narrative brief (excluding review itself), exact PDF 
 A substantive change to narrative, PDF, claim ledger or evidence invalidates approval until rechecked and independently reviewed. This gate constrains record integrity, candidate count, IDs and review data, not the completeness, truth or originality of the story. It cannot establish genuine independent reviewer identity, causal claims, author acceptance or submission readiness.
 
 For projects with a stricter manuscript-stage gate, require this narrative artifact and claim-review ledger at final quality clearance. Preserve historical receipts; never retrofit or downgrade a record to bypass a new gate. Running this checker alone does not establish a qualifying paper.
+
+## Identity and complete seed evidence
+
+Use docs/MANUSCRIPT_REPORTING.md for title/name collision, method identity consistency and honest complete predeclared-seed aggregates. Rendered title, abstract, introduction, method, visuals, tables, supplement and metadata need actual review; code-arm mapping retains original experiment IDs. Do not mistake branding for novelty or select a best seed for the main result.

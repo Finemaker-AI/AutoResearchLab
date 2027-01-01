@@ -9,6 +9,7 @@ def test_init_manifest_verify(tmp_path, monkeypatch):
     path = research.project("sample")
     research.init(path, "Does the baseline improve error?")
     assert (path/"evidence_readiness_required.json").exists()
+    assert (path/"manuscript_reporting_required.json").exists()
     result = path / "evidence" / "result.json"
     result.write_text('{"score": 1}', encoding="utf-8")
     expected = research.manifest(path)

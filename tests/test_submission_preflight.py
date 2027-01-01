@@ -216,3 +216,30 @@ def test_schema_three_evidence_readiness_binding(tmp_path):
     r["review"]["reviewed_digest"]=gate.digest(r)
     with pytest.raises(ValueError,match="evidence-readiness pending"):
         gate.validate(tmp_path,r)
+
+
+def test_schema_four_requires_reporting_and_strong_review(tmp_path):
+    from test_peer_review_revision import fixture as peer_fixture,upgrade_strong
+    from test_evidence_readiness import fixture as evidence_fixture
+    from test_manuscript_reporting import fixture as reporting_fixture
+    r=fixture(tmp_path)
+    (tmp_path/"manuscript_reporting_required.json").write_text('{"schema":4,"required":true}',encoding="utf-8")
+    r["schema"]=3
+    peer=peer_fixture(tmp_path,r["main"],r["supplement"])
+    r["peer_review_revision"]=asset(tmp_path,"peer_review_revision.json",json.dumps(peer).encode())
+    ev=evidence_fixture(tmp_path,r["main"],r["supplement"])
+    r["evidence_readiness"]=asset(tmp_path,"evidence_readiness.json",json.dumps(ev).encode())
+    r["review"]["reviewed_digest"]=gate.digest(r)
+    with pytest.raises(ValueError,match="require submission schema 4"):
+        gate.validate(tmp_path,r)
+    r["schema"]=4
+    with pytest.raises(ValueError,match="Strong Accept peer-review schema 2"):
+        gate.validate(tmp_path,r)
+    upgrade_strong(tmp_path,peer)
+    r["peer_review_revision"]=asset(tmp_path,"peer_review_revision.json",json.dumps(peer).encode())
+    with pytest.raises(ValueError,match="reporting record missing"):
+        gate.validate(tmp_path,r)
+    rp=reporting_fixture(tmp_path,r["main"],r["supplement"],seed_applicable=False)
+    r["manuscript_reporting"]=asset(tmp_path,"manuscript_reporting.json",json.dumps(rp).encode())
+    r["review"]["reviewed_digest"]=gate.digest(r)
+    assert gate.validate(tmp_path,r)["zip_members"]==2
