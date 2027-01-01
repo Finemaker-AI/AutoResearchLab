@@ -3,7 +3,7 @@ Read README.md and skills/index.md. Read skills/research-experience/SKILL.md bef
 1. Initialize a project using `python scripts/research.py init <slug> --question "<question>"`. Keep research under research/<slug>.
 2. Read research-design. Verify primary sources and dataset rights; freeze a falsifiable protocol with baseline, splits, metrics, seeds, success and stop criteria.
 3. Read experiment-evidence. Run reviewed code and small real pilots; archive raw logs, negative results and independent recalculation. Synthetic tests must be labeled. No unapproved shared server or expensive runtime.
-4. Read research-narrative and paper-and-figures. Before drafting, plan the narrative; at quality clearance run the narrative review contract in docs/NARRATIVE_REVIEW.md with genuine independent review. Draft only supported claims; produce readable evidence-based figures and accurate references, limitations and required disclosures. No automatic submission.
+4. Read research-narrative, paper-and-figures and submission-package. Verify current official venue policy and template at the first draft; run the package preflight before final clearance. Before drafting, plan the narrative; at quality clearance run the narrative review contract in docs/NARRATIVE_REVIEW.md with genuine independent review. Draft only supported claims; produce readable evidence-based figures and accurate references, limitations and required disclosures. No automatic submission.
 5. Use manifest and verify; record decisions and protocol revisions. Never commit private manuscripts, credentials, data, personal or machine-specific details.
 Use the fixed CPU queue demo and offline GPU simulation only within documented capabilities.
 

@@ -8,6 +8,8 @@ Before claiming a manuscript is quality-cleared, invoke figure-review: require a
 
 Use docs/MANUSCRIPT_REVISION_EXPERIENCE.md for reader-first figure selection, actual fonts and template, clean main text, evidence-led result plots, exact final independent review and versioned delivery.
 
+Use [submission-package](../submission-package/SKILL.md) and docs/SUBMISSION_PREFLIGHT.md at the first draft and final handoff: template, real PDF fonts, layout, anonymous ZIP and supporting references; an exact page count alone is insufficient.
+
 ## Evidence coverage and page budget
 
 Before writing, map the main claims to a prominent overview, real experiment figures, and tables that expose meaningful comparisons, sensitivity, ablations, failure modes and practical costs as applicable. Avoid repeating the same statistic in text, a chart and a table just to occupy space. Verify the current venue page limit. If the project specifies using the full allowed page budget (e.g. exactly six pages including references for an applicable six-page track), verify the actual compiled PDF count; review each page and final columns for balanced, readable layout without large unintended empty areas. Preserve required font, margins and natural editorial spacing. Add evidence or explanation, not filler, duplicated figures or oversized elements, when the paper is thin.

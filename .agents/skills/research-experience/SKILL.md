@@ -34,6 +34,10 @@ Quantitative plots are separate from conceptual diagrams. Curves must communicat
 
 Use the actual research result to rewrite the argument, not just grammar. Reverse-outline paragraphs, one central claim at a time, stable nouns and notation; link title/abstract/introduction/method/experiments to the same mechanism. Map claims and values to source evidence; verify citations and accurately explain limitations, negative results and the strongest alternative. Independent scientific/paragraph review is separate from figure review. Verify current venue requirements and the project's page-budget policy. Where a project requires exact full use of the venue budget, check physical pages and actual column balance; use meaningful evidence, not filler, distorted font/margins, duplicate charts or large accidental blanks. Supplement and reproducibility packages must be consistent with claims and lawful to share.
 
+## Submission format and evidence package
+
+Apply [submission-package](../submission-package/SKILL.md) at first drafting and final clearance. Freeze and verify actual official venue policy and template, inspect real PDF font sizes and layout, bind adequate referenced anonymous supplemental ZIP and final main PDF in a clean independent directory, distinguish local verification from external certification, and keep evidence/source/version records private.
+
 ## Revision and delivery experience
 
 Apply docs/MANUSCRIPT_REVISION_EXPERIENCE.md for future new manuscripts: preserve the frozen science, use the existing narrative and figure gates, verify authentic sources, truthful chart form, actual font/template and exact final PDF, and retain versioned revision/handoff receipts. Treat throughput as progress, not accuracy; a better secondary effect is exploratory until separately confirmed. Never hide failed controls or alter old delivered drafts.

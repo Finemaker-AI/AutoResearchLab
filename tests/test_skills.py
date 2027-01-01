@@ -56,3 +56,10 @@ def test_revision_experience_is_routed_and_has_receipt_checklist():
         assert "MANUSCRIPT_REVISION_EXPERIENCE.md" in (root/"skills"/slug/"SKILL.md").read_text(encoding="utf-8")
     for section in ("Question, novelty", "Argument and figure design", "Typography", "Versioned handoff", "Checklist for existing stage receipts"):
         assert section in content
+
+def test_submission_skill_routes_to_real_gate():
+    root=sync_skills.ROOT
+    assert (root/"scripts/submission_preflight.py").is_file()
+    assert (root/"docs/SUBMISSION_PREFLIGHT.md").is_file()
+    for slug in ("research-experience","paper-and-figures","figure-review"):
+        assert "../submission-package/SKILL.md" in (root/"skills"/slug/"SKILL.md").read_text(encoding="utf-8")

@@ -4,6 +4,7 @@ These plain Markdown skills work with any agent that can read files.
 - [Research design](research-design/SKILL.md)
 - [Experiment evidence](experiment-evidence/SKILL.md)
 - [Research narrative and story gate](research-narrative/SKILL.md)
+- [Submission package and venue preflight](submission-package/SKILL.md)
 - [Paper and figures](paper-and-figures/SKILL.md)
 - [Figure review and visual gate](figure-review/SKILL.md)
 - [Feedback to reusable skill](feedback-to-skill/SKILL.md)

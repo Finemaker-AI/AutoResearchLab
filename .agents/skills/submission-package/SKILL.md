@@ -1,0 +1,13 @@
+---
+name: submission-package
+description: Verify current official venue format and assemble a clean versioned anonymous manuscript and supplement before submission handoff.
+---
+# Submission package and venue-format preflight
+
+At the first manuscript draft, read the actual current official author instructions for the specific venue/track and template source. Save the private versioned policy and exact template/snapshot receipts; run scripts/submission_preflight.py policy using docs/SUBMISSION_PREFLIGHT.md. Recheck current rules before handoff. Do not infer compliance from an older paper, a declaration such as 10pt, or page count alone.
+
+Use the required actual class/template options and correct dimensions/margins, section casing and numbering, line numbering, anonymity, embedding, body/title/heading/caption/table fonts. Inspect effective PDF text sizes: TeX pt and PDF bp differ. Sample the real rendered source across pages/typographic roles, compare against actual template requirements, and independently review every page and table. Never modify required geometry, hide spacing/font reductions, or fabricate results to fill pages. Preserve source template and scientific text.
+
+Verify actual venue supplement policy (optional/required/prohibited and byte limit) plus any stricter user-project requirement. If intended or required, plan its evidence with the initial main-paper outline, prepare both concurrently during paper generation, and preserve a complete same-version pair; never defer a required supplement to after manuscript clearance. Prepare a coherent supplement referencing real controls, measured evidence, scope, implementation and relevant negative results; main paper remains self-contained. Check each actual main reference maps to a substantive supplement item. Ensure all materials are anonymous, permitted, and free of personal/internal information, including nested archives, links and metadata. Preserve inputs, rights and review evidence privately, not inside the upload directory.
+
+Build a fresh clean submission directory: main.pdf plus supplemental.zip where required or supplied; nothing else. Check exact hashes, safe relative archive paths, CRC, bounded sizes and manifest, embedded fonts, metadata, links and final visual quality. Never overwrite earlier delivered versions. Obtain genuine independent receipt; run scripts/submission_preflight.py check as documented. Report local format/package verification separately from actual venue PDF eXpress or other external certification; if not run, say so. No automatic submission. The gate checks records and selected observable file properties, not scientific truth, exhaustive privacy, licensing or aesthetic quality.
