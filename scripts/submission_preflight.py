@@ -17,6 +17,7 @@ import unicodedata
 from urllib.parse import urlsplit
 import zipfile
 from claim_review import artifact, nonempty, require
+from peer_review_revision import validate as validate_peer_review
 
 CHECKS = ("official_current", "template_source", "all_typography", "page_layout",
           "section_heading_style", "line_numbers", "anonymity", "supplement_content",
@@ -254,9 +255,9 @@ def digest(record):
     return hashlib.sha256(json.dumps({k:v for k,v in record.items() if k!="review"},
                     sort_keys=True,ensure_ascii=False,separators=(",",":"),allow_nan=False).encode()).hexdigest()
 
-def validate(root,record,manuscript=None,*,approvals=True,require_supplement=False):
-    require(isinstance(record,dict) and type(record.get("schema")) is int and record["schema"]==1,
-            "submission record schema 1 required")
+def validate(root,record,manuscript=None,*,approvals=True,require_supplement=False,require_peer_review=False):
+    require(isinstance(record,dict) and type(record.get("schema")) is int and record["schema"] in (1,2),
+            "submission record schema 1 (historical) or 2 required")
     pp=artifact(root,record.get("policy"),"venue policy")
     policy=validate_policy(root,json.loads(pp.read_text(encoding="utf-8-sig")))
     rel=safe_rel(record.get("submission_dir")); folder=root.joinpath(*rel.parts)
@@ -269,6 +270,20 @@ def validate(root,record,manuscript=None,*,approvals=True,require_supplement=Fal
     s=policy["supplement"]
     require(not(s["venue"]=="prohibited" and supp is not None),"supplement prohibited")
     require(not(s["venue"]=="required" or s["project_required"] or require_supplement) or supp is not None,"required supplement missing")
+    peer=record.get("peer_review_revision")
+    # A portable project may pass a nested paper directory as --root.
+    marked=False
+    for parent in (root,*root.parents):
+        if (parent/"peer_review_required.json").exists():
+            marked=True;break
+        if parent.name=="research" or (parent/".git").exists():break
+    require(not (require_peer_review or marked) or record["schema"]==2,
+            "new manuscripts require submission schema 2")
+    require(record["schema"]==1 or peer is not None,"required peer-review revision record missing")
+    if peer is not None:
+        peer_path=artifact(root,peer,"peer-review revision record")
+        require(peer_path.parent!=folder,"private peer review must remain outside submission directory")
+        validate_peer_review(root,json.loads(peer_path.read_text(encoding="utf-8-sig")),record["main"],supp,bind_package=True)
     expected={"main.pdf"}; hashes={}
     refs=record.get("supplement_references",[])
     require(isinstance(refs,list),"supplement reference list")

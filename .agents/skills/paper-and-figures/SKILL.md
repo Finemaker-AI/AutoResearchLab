@@ -39,3 +39,8 @@ Use the section-specific [Research Paper Writing skill](https://github.com/Maste
 - After substantive edits, run skeptical independent review for contribution, clarity, experiment strength, evaluation coverage and method soundness. Obtain independent flow/semantic review, capture concrete objections and resolution evidence; recompile and inspect final actual pages. Keep revision diffs private. Writing fluency does not fix a scientific weakness, nor establish author approval or submission readiness.
 
 For substantive text revisions, consult docs/CLAIM_REVIEW.md and run the local claim-review consistency gate. The optional pinned K-Dense scientific-writing reference supplements the existing writing skills. Bind source excerpts, exact comparison/split/units/uncertainty and evidence hashes to actual independent review; unchanged numbers do not grandfather a changed comparator. A candidate digest is not approval. Preserve the independent final-PDF and prose review; keep private records out of public Git.
+
+
+## Independent peer review and scientific prose
+
+Use [peer-review-revision](../peer-review-revision/SKILL.md) after the actual draft and narrative/figure checks, before submission. Three isolated independent specialist reviewers, separate AC synthesis, author issue-by-issue response and recheck exact revised PDF/supplement; no reviewer available means pending, not pass. Use ordinary scientific prose and factual results/limitations, not internal workflow reports or gratuitous statements of researcher integrity. Retain material uncertainty, posthoc changes, negative evidence and scope transparently; never suppress contradictory results. Preserve revision evidence privately and require the new gate before final handoff.

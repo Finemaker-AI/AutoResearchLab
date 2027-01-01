@@ -9,3 +9,6 @@ Use the fixed CPU queue demo and offline GPU simulation only within documented c
 
 6. For manuscript quality clearance, run figure-review: make the main pipeline/conceptual overview with the designated architecture-diagram skill and compare distinct layouts, arrange a visually capable independent reviewer or human, revise and re-review actual final-size rendered pages. Check the recorded gate; unfinished or self-reviewed drafts are explicitly pending.
 7. After any recurring user correction, use feedback-to-skill: fix the current artifact, generalize a safe reusable rule and regression check, sync and test skills, and commit only authorized public framework changes. Keep project-specific feedback private.
+
+
+New manuscripts require the independent blind reviewer/revision gate in docs/PEER_REVIEW_REVISION.md before submission packaging. Use actual isolated reviewers for novelty/method, evidence/reproducibility and writing/figures, separate AC synthesis and author responses, then exact revised-artifact recheck. Pending critical/major issues block clearance. Manuscript prose should convey scientific data, results, uncertainty and scope professionally, not internal process logs or gratuitous integrity self-evaluations; retain material failures, selection and limitations transparently. Do not auto-submit.

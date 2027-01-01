@@ -30,6 +30,7 @@ def init(path, question):
         "For a full native-generation workload, bind a verified probe summary and arm "
         "as described in skills/research-experience/SKILL.md. "
         "Admission is not execution permission or scientific evidence.\n", encoding="utf-8")
+    (path / "peer_review_required.json").write_text('{"schema": 2, "required": true}\n', encoding="utf-8")
     (path / "decisions.md").write_text("# Decision log\n\nRecord protocol changes and negative results.\n", encoding="utf-8")
 
 def hashes(path):

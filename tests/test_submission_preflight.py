@@ -163,3 +163,31 @@ def test_zip_crc_integrity(tmp_path):
     b=buf.getvalue().replace(b"original-test-content",b"modified-test-content")
     r["supplement"]=asset(tmp_path,"submission/supplemental.zip",b)
     with pytest.raises(zipfile.BadZipFile,match="CRC"):gate.validate(tmp_path,r)
+
+
+def test_new_submission_requires_reviewed_exact_pair(tmp_path):
+    from test_peer_review_revision import fixture as peer_fixture
+    r=fixture(tmp_path)
+    (tmp_path/"peer_review_required.json").write_text('{"schema":2,"required":true}',encoding="utf-8")
+    with pytest.raises(ValueError,match="require submission schema 2"):
+        gate.validate(tmp_path,r)
+    r["schema"]=2
+    with pytest.raises(ValueError,match="peer-review revision record missing"):
+        gate.validate(tmp_path,r)
+    peer=peer_fixture(tmp_path,r["main"],r["supplement"])
+    r["peer_review_revision"]=asset(tmp_path,"peer_review_revision.json",json.dumps(peer).encode())
+    r["review"]["reviewed_digest"]=gate.digest(r)
+    assert gate.validate(tmp_path,r)["zip_members"]==2
+    peer["rounds"][0]["rechecks"][0]["decisions"][0]["status"]="unresolved"
+    r["peer_review_revision"]=asset(tmp_path,"peer_review_revision.json",json.dumps(peer).encode())
+    r["review"]["reviewed_digest"]=gate.digest(r)
+    with pytest.raises(ValueError,match="unresolved critical"):
+        gate.validate(tmp_path,r)
+
+
+def test_inherited_project_review_marker(tmp_path):
+    (tmp_path/"peer_review_required.json").write_text('{"schema":2,"required":true}',encoding="utf-8")
+    paper=tmp_path/"paper";paper.mkdir()
+    r=fixture(paper)
+    with pytest.raises(ValueError,match="require submission schema 2"):
+        gate.validate(paper,r)
