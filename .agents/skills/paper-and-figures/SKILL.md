@@ -16,6 +16,8 @@ Consult [paper-figure-skill](https://github.com/bigohofone/paper-figure-skill/tr
 
 ## Argument and prose revision
 
+Before substantive drafting or quality clearance use [research-narrative](../research-narrative/SKILL.md). Run the private narrative consistency gate with the existing claim ledger and genuinely independent review; the story does not override the scientific or visual gates.
+
 Use the section-specific [Research Paper Writing skill](https://github.com/Master-cai/Research-Paper-Writing-Skills/tree/77e7c2c1ba06f7d71844873147665437a03aac1b/research-paper-writing) (MIT, adapted from Prof. Peng Sida's notes) and the [Orchestra Research ML paper writing skill](https://github.com/Orchestra-Research/AI-Research-SKILLs/tree/773a52944ba4747a18bd4ae9ade53fff041adcbc/20-ml-paper-writing/ml-paper-writing) (MIT) as optional pinned writing references, without importing their third-party examples or automatically installing their external services. Use the existing venue template and approved resources.
 
 - Revise the argument first: one central technical contribution, real gap, mechanism, supporting evidence and calibrated scope. Make the abstract, introduction, method and experiments tell the same argument; distinguish the strongest relevant alternatives accurately. Each paragraph has one explicit message, concrete support and a meaningful transition. Reverse-outline the draft; remove generic openings, repeated background, vague hype and boilerplate. Use concise natural scientific prose, stable terms, defined notation, and concrete evidence rather than adding filler.

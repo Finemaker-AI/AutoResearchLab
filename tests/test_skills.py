@@ -40,3 +40,10 @@ def test_experience_skill_routes_to_real_specialist_skills():
     for link in links:
         assert (entry.parent/link).resolve().is_file()
     assert entry.relative_to(root).as_posix() in (root/"AGENTS.md").read_text(encoding="utf-8")
+
+def test_narrative_routes_to_real_claim_gate():
+    root=sync_skills.ROOT
+    assert (root/'scripts/narrative_review.py').is_file()
+    assert (root/'docs/NARRATIVE_REVIEW.md').is_file()
+    for skill in ('research-experience','paper-and-figures'):
+        assert '../research-narrative/SKILL.md' in (root/'skills'/skill/'SKILL.md').read_text(encoding='utf-8')
