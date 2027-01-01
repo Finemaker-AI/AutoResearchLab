@@ -43,10 +43,11 @@ def artifact(root, item, label):
     return path
 
 from palette_review import validate as validate_palette_review
+from mechanism_visual_review import validate as validate_mechanism_review
 
 def validate(root, rec):
-    require(isinstance(rec,dict) and type(rec.get("schema")) is int and rec["schema"] in (3,4),
-            "review schema 3 or 4 required; do not invent historical fields")
+    require(isinstance(rec,dict) and type(rec.get("schema")) is int and rec["schema"] in (3,4,5),
+            "review schema 3, 4 or 5 required; do not invent historical fields")
     paper=artifact(root,rec.get("manuscript"),"manuscript")
     require(paper.suffix.lower()==".pdf","manuscript: compiled PDF required")
     review=rec.get("review")
@@ -167,15 +168,23 @@ def validate(root, rec):
         require(isinstance(fig.get("notes"),str) and bool(fig["notes"].strip()),
                 f"{fid}: specific reviewer notes required")
     palette = rec.get("palette_review")
-    require(rec["schema"] != 4 or palette is not None, "required palette review missing")
+    require(rec["schema"] == 3 or palette is not None, "required palette review missing")
     if palette is not None:
         path = artifact(root,palette,"palette review record")
         validate_palette_review(root,json.loads(path.read_text(encoding="utf-8-sig")),
                                 rec["manuscript"],{f["id"]:f["render"] for f in figures})
+    mechanism = rec.get("mechanism_visual_review")
+    require(rec["schema"] != 5 or mechanism is not None, "required mechanism visual review missing")
+    if mechanism is not None:
+        path = artifact(root,mechanism,"mechanism visual review record")
+        mrec=json.loads(path.read_text(encoding="utf-8-sig"))
+        main_fig=next(f for f in figures if f["role"]=="main_pipeline")
+        require(mrec.get("figure_id")==main_fig["id"],"mechanism figure ID differs from reviewed main figure")
+        validate_mechanism_review(root,mrec,rec["manuscript"],main_fig["render"])
     return len(figures)
 
 def template():
-    return {"schema":4,"manuscript":{"path":"","sha256":""},
+    return {"schema":5,"mechanism_visual_review":None,"manuscript":{"path":"","sha256":""},
             "review":{"mode":"unverified","reviewer":"","round":0,"inspected_compiled_pdf":False},
             "figures":[{"id":"fig1","role":"main_pipeline",
                         "source":{"path":"","sha256":""},"render":{"path":"","sha256":""},

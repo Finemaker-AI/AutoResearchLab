@@ -24,6 +24,8 @@ Use [experiment-evidence](../experiment-evidence/SKILL.md) and the project's aut
 
 ## Design the paper around the idea
 
+Use docs/MECHANISM_VISUAL_REVIEW.md for the hard critical-module figure-only gate before drawing and final clearance, not an aesthetic score alone.
+
 Before drawing, use docs/PALETTE_REVIEW.md to declare a manuscript-specific visual palette and at final review verify the actual full paper; existing visual/scientific gates remain independent.
 
 Use [research-narrative](../research-narrative/SKILL.md) before drafting, comparing candidate stories and binding the chosen story to the reviewed claims and exact final PDF. Use [paper-and-figures](../paper-and-figures/SKILL.md) and [figure-review](../figure-review/SKILL.md). Prepare one technical contribution sentence and plan informative figures and tables against claims, controls, ablations, limits and failures. Explain the problem and mechanism so a knowledgeable reader can paraphrase the contribution after a first glance at Fig. 1 without its caption. Use relevant real, licensed input examples when appropriate, not toy images merely because they are easy to draw. Design each intermediate and output to reveal the transformation; gratuitous miniature rectangles, ordinary tables disguised as diagrams, arbitrary palette or awkward boxes are not rescued by a pretty input. Retain semantics, vector/editable source and true example provenance.

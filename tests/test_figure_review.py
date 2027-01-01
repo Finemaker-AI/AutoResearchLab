@@ -153,4 +153,21 @@ def test_new_schema_requires_palette_review(tmp_path):
     palette = fixture(tmp_path,r["manuscript"],r["figures"][0]["render"])
     r["palette_review"] = artifact(tmp_path,"palette_review.json",json.dumps(palette).encode())
     assert gate.validate(tmp_path,r)==1
-    assert gate.template()["schema"]==4
+    assert gate.template()["schema"]==5
+
+def test_new_schema_rejects_mechanism_even_if_high_visual_scores(tmp_path):
+    import json
+    from test_palette_review import fixture as palette_fixture
+    from test_mechanism_visual_review import fixture as mechanism_fixture
+    r=reviewed(tmp_path);r["schema"]=5
+    f=r["figures"][0]
+    r["palette_review"]=artifact(tmp_path,"palette_review.json",json.dumps(palette_fixture(tmp_path,r["manuscript"],f["render"])).encode())
+    with pytest.raises(ValueError,match="mechanism visual review missing"):
+        gate.validate(tmp_path,r)
+    m=mechanism_fixture(tmp_path,r["manuscript"],f["render"])
+    r["mechanism_visual_review"]=artifact(tmp_path,"mechanism_review.json",json.dumps(m).encode())
+    assert gate.validate(tmp_path,r)==1
+    m["module_evidence"][1]["not_text_only"]=False
+    r["mechanism_visual_review"]=artifact(tmp_path,"mechanism_review.json",json.dumps(m).encode())
+    with pytest.raises(ValueError,match="text-only"):
+        gate.validate(tmp_path,r)
