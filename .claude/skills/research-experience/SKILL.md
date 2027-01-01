@@ -40,6 +40,8 @@ Use the actual research result to rewrite the argument, not just grammar. Revers
 
 Apply [submission-package](../submission-package/SKILL.md) at first drafting and final clearance. Freeze and verify actual official venue policy and template, inspect real PDF font sizes and layout, bind adequate referenced anonymous supplemental ZIP and final main PDF in a clean independent directory, distinguish local verification from external certification, and keep evidence/source/version records private.
 
+When comparable multiple authentic examples are scientifically useful, use an aligned equal-footprint grid with even gutters and native image aspect ratio (thin neutral matte if needed), then converge through a single shared visual trunk rather than a disconnected gallery or repeated text/arrow chains. Trace a concrete example through the actual shared mechanism/objective and distinguish training from inference. A single example or nonuniform arrangement is valid when justified. See the public-reference design details in docs/MECHANISM_VISUAL_REVIEW.md; actual user aesthetic acceptance remains separate from the independent mechanism gate.
+
 ## Revision and delivery experience
 
 Apply docs/MANUSCRIPT_REVISION_EXPERIENCE.md for future new manuscripts: preserve the frozen science, use the existing narrative and figure gates, verify authentic sources, truthful chart form, actual font/template and exact final PDF, and retain versioned revision/handoff receipts. Treat throughput as progress, not accuracy; a better secondary effect is exploratory until separately confirmed. Never hide failed controls or alter old delivered drafts.

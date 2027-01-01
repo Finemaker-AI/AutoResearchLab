@@ -63,3 +63,13 @@ def test_submission_skill_routes_to_real_gate():
     assert (root/"docs/SUBMISSION_PREFLIGHT.md").is_file()
     for slug in ("research-experience","paper-and-figures","figure-review"):
         assert "../submission-package/SKILL.md" in (root/"skills"/slug/"SKILL.md").read_text(encoding="utf-8")
+
+def test_multi_example_design_lesson_routes_without_hardcoded_count():
+    root=sync_skills.ROOT
+    text=(root/"docs/MECHANISM_VISUAL_REVIEW.md").read_text(encoding="utf-8")
+    for term in ("single shared visual trunk","native aspect ratio","There is no fixed sample count",
+                 "user-accepted design does not substitute","2509.13768","yue_icme_2026.png"):
+        assert term in text
+    for slug in ("figure-review","paper-and-figures","research-experience"):
+        t=(root/"skills"/slug/"SKILL.md").read_text(encoding="utf-8")
+        assert "single shared visual trunk" in t and "MECHANISM_VISUAL_REVIEW.md" in t
