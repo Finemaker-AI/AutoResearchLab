@@ -24,6 +24,12 @@ def init(path, question):
         (path / name).mkdir()
     (path / "question.md").write_text("# Research question\n\n" + question + "\n", encoding="utf-8")
     (path / "protocol.md").write_text("# Protocol\n\nHypothesis:\n\nPrior work:\n\nData/splits/licenses:\n\nBaseline:\n\nMetrics and seeds:\n\nBudget and stop criteria:\n", encoding="utf-8")
+    (path / "queue_protocol.md").write_text(
+        "# Research launch admission\n\nUse ResearchQueue for new jobs and claims; "
+        "declare research_job_schema=1, workload and native_generation_full_training. "
+        "For a full native-generation workload, bind a verified probe summary and arm "
+        "as described in skills/research-experience/SKILL.md. "
+        "Admission is not execution permission or scientific evidence.\n", encoding="utf-8")
     (path / "decisions.md").write_text("# Decision log\n\nRecord protocol changes and negative results.\n", encoding="utf-8")
 
 def hashes(path):

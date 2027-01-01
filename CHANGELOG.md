@@ -1,5 +1,9 @@
 # Changelog
 
+## Native-generation queue admission
+
+- Use strict ResearchQueue for new versioned research jobs. Validate the full-generation probe and its digest/protocol/arm binding at enqueue and before claim; keep unmarked legacy jobs compatible and all subsequent launch checks separate.
+
 ## Native-generation training safety gate
 
 - Require frozen train-internal post-update free-generation retention probes for new full matched native-generation training; missing evidence, leakage or collapse blocks full training without replacing primary scientific gates.

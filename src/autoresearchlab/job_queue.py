@@ -11,6 +11,8 @@ import sqlite3
 import time
 import uuid
 
+from .research_admission import validate_research_admission
+
 
 class LostLease(RuntimeError):
     """The worker no longer owns an unexpired attempt."""
@@ -96,7 +98,10 @@ def _event(db, job_id, kind, attempt, now, owner=None, **detail):
 class Queue:
     """A persistent job queue. Each method opens and closes its own connection."""
 
-    def __init__(self, db_path):
+    def __init__(self, db_path, *, require_research_schema=False):
+        if type(require_research_schema) is not bool:
+            raise ValueError("require_research_schema must be boolean")
+        self.require_research_schema = require_research_schema
         if str(db_path) in ("", ":memory:"):
             raise ValueError("provide a filesystem path for the queue")
         self.path = Path(db_path).absolute()
@@ -140,6 +145,7 @@ class Queue:
     def enqueue(self, job_id: str, spec: dict, max_attempts: int) -> None:
         _job_id(job_id)
         encoded = _object(spec)
+        validate_research_admission(spec, required=self.require_research_schema)
         if type(max_attempts) is not int or not 1 <= max_attempts <= 1000:
             raise ValueError("max_attempts must be an integer from 1 to 1000")
         with self._transaction() as (db, now):
@@ -269,8 +275,23 @@ class Queue:
             self._reap(db, now)
             row = None
             if not self._paused(db):
-                row = db.execute("""SELECT * FROM jobs WHERE status='queued'
-                                    ORDER BY ready_at,rowid LIMIT 1""").fetchone()
+                while True:
+                    row = db.execute("""SELECT * FROM jobs WHERE status='queued'
+                                        ORDER BY ready_at,rowid LIMIT 1""").fetchone()
+                    if row is None:
+                        break
+                    try:
+                        validate_research_admission(json.loads(row["spec"]),
+                                                    required=self.require_research_schema)
+                    except ValueError as error:
+                        # Old or external writers may have bypassed enqueue.
+                        # Reject before creating an attempt or assigning a controller.
+                        db.execute("UPDATE jobs SET status='failed' WHERE job_id=?",
+                                   (row["job_id"],))
+                        _event(db, row["job_id"], "admission_rejected",
+                               row["attempt"], now, owner, reason=str(error))
+                    else:
+                        break
             if session is not None and (row is not None or session["expires_at"] <= now + lease_seconds * 2 / 3):
                 # Idle polling renews the session. During a job its heartbeat
                 # and the attempt renewal share a transaction and expiry.
@@ -375,3 +396,10 @@ class Queue:
                 "checkpoint": json.loads(row["checkpoint"]) if row["checkpoint"] is not None else None,
                 "result": json.loads(row["result"]) if row["result"] is not None else None,
             }
+
+
+class ResearchQueue(Queue):
+    """Strict entry point for new research jobs, on a dedicated new database."""
+
+    def __init__(self, db_path):
+        super().__init__(db_path, require_research_schema=True)
