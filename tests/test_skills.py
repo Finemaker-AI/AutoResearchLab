@@ -47,3 +47,12 @@ def test_narrative_routes_to_real_claim_gate():
     assert (root/'docs/NARRATIVE_REVIEW.md').is_file()
     for skill in ('research-experience','paper-and-figures'):
         assert '../research-narrative/SKILL.md' in (root/'skills'/skill/'SKILL.md').read_text(encoding='utf-8')
+
+def test_revision_experience_is_routed_and_has_receipt_checklist():
+    root=sync_skills.ROOT
+    path=root/"docs/MANUSCRIPT_REVISION_EXPERIENCE.md"
+    content=path.read_text(encoding="utf-8")
+    for slug in ("research-experience","paper-and-figures","feedback-to-skill"):
+        assert "MANUSCRIPT_REVISION_EXPERIENCE.md" in (root/"skills"/slug/"SKILL.md").read_text(encoding="utf-8")
+    for section in ("Question, novelty", "Argument and figure design", "Typography", "Versioned handoff", "Checklist for existing stage receipts"):
+        assert section in content

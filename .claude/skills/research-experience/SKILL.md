@@ -34,6 +34,10 @@ Quantitative plots are separate from conceptual diagrams. Curves must communicat
 
 Use the actual research result to rewrite the argument, not just grammar. Reverse-outline paragraphs, one central claim at a time, stable nouns and notation; link title/abstract/introduction/method/experiments to the same mechanism. Map claims and values to source evidence; verify citations and accurately explain limitations, negative results and the strongest alternative. Independent scientific/paragraph review is separate from figure review. Verify current venue requirements and the project's page-budget policy. Where a project requires exact full use of the venue budget, check physical pages and actual column balance; use meaningful evidence, not filler, distorted font/margins, duplicate charts or large accidental blanks. Supplement and reproducibility packages must be consistent with claims and lawful to share.
 
+## Revision and delivery experience
+
+Apply docs/MANUSCRIPT_REVISION_EXPERIENCE.md for future new manuscripts: preserve the frozen science, use the existing narrative and figure gates, verify authentic sources, truthful chart form, actual font/template and exact final PDF, and retain versioned revision/handoff receipts. Treat throughput as progress, not accuracy; a better secondary effect is exploratory until separately confirmed. Never hide failed controls or alter old delivered drafts.
+
 ## Close and learn
 
 Before calling a candidate complete, collect genuine receipts for: problem/protocol, authorized data and environment, edge tests, real measurements, external/stress evidence, independent remeasurement/recount, figures, manuscript/source/replay packages, fresh extraction/re-execution/recompile checks, and explicit private handoff. Apply the actual project's stage gate; this portable skill is not proof that another system's pipeline ran. Label remaining gaps. User review and acceptance are separate from internal quality checks. Do not auto-submit or invent authorship, disclosure, experiment results, references or reviewer verdicts.

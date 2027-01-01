@@ -6,6 +6,8 @@ Map every result to method, split, metric and raw evidence. Verify citations and
 
 Before claiming a manuscript is quality-cleared, invoke figure-review: require a prominent main pipeline/conceptual workflow, honor the designated architecture-diagram skill and editable format, select authentic visually compelling and task-relevant licensed examples where applicable, compare two distinct designs with an applicable accepted visual reference, render the compiled paper, get a real independent visual reviewer assessment and redraw upon failures. Run the recorded gate; a self-review is not independent. Route recurring feedback through feedback-to-skill.
 
+Use docs/MANUSCRIPT_REVISION_EXPERIENCE.md for reader-first figure selection, actual fonts and template, clean main text, evidence-led result plots, exact final independent review and versioned delivery.
+
 ## Evidence coverage and page budget
 
 Before writing, map the main claims to a prominent overview, real experiment figures, and tables that expose meaningful comparisons, sensitivity, ablations, failure modes and practical costs as applicable. Avoid repeating the same statistic in text, a chart and a table just to occupy space. Verify the current venue page limit. If the project specifies using the full allowed page budget (e.g. exactly six pages including references for an applicable six-page track), verify the actual compiled PDF count; review each page and final columns for balanced, readable layout without large unintended empty areas. Preserve required font, margins and natural editorial spacing. Add evidence or explanation, not filler, duplicated figures or oversized elements, when the paper is thin.
