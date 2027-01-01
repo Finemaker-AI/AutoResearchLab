@@ -12,3 +12,5 @@ Use the fixed CPU queue demo and offline GPU simulation only within documented c
 
 
 New manuscripts require the independent blind reviewer/revision gate in docs/PEER_REVIEW_REVISION.md before submission packaging. Use actual isolated reviewers for novelty/method, evidence/reproducibility and writing/figures, separate AC synthesis and author responses, then exact revised-artifact recheck. Pending critical/major issues block clearance. Manuscript prose should convey scientific data, results, uncertainty and scope professionally, not internal process logs or gratuitous integrity self-evaluations; retain material failures, selection and limitations transparently. Do not auto-submit.
+
+- Before new experiments, load skills/evidence-readiness/SKILL.md and lock the independently reviewed evidence-readiness plan. Before scientific handoff, require the exact final evidence-readiness record and independent review; missing or inconclusive material scientific evidence is pending, not a manuscript formatting issue.

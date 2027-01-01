@@ -21,3 +21,7 @@ When a user repeats a complaint about text-heavy mechanism modules or excessive 
 ## Independent peer review and scientific prose
 
 Use [peer-review-revision](../peer-review-revision/SKILL.md) after the actual draft and narrative/figure checks, before submission. Three isolated independent specialist reviewers, separate AC synthesis, author issue-by-issue response and recheck exact revised PDF/supplement; no reviewer available means pending, not pass. Use ordinary scientific prose and factual results/limitations, not internal workflow reports or gratuitous statements of researcher integrity. Retain material uncertainty, posthoc changes, negative evidence and scope transparently; never suppress contradictory results. Preserve revision evidence privately and require the new gate before final handoff.
+
+## Reviewer-driven scientific readiness
+
+Load [evidence-readiness](../evidence-readiness/SKILL.md) at question selection, before confirmatory outcomes, and before drafting. Evidence-readiness requires strongest and closest comparators including inexpensive alternatives, direct mechanism evidence and matched controls, absolute/end-to-end/real-use scope, all denominators, independent selection/uncertainty, output validity and exact reproduction. Independently lock the prospective plan and recheck final evidence, not just polished narrative. A failed or missing critical result remains pending. See docs/EVIDENCE_READINESS.md; new final handoffs require its bound record.

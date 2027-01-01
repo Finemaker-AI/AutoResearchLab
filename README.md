@@ -49,3 +49,7 @@ When a paper is being finalized, use `figure-review` to plan a main pipeline/con
 
 
 New manuscripts require the independent blind reviewer/revision gate in docs/PEER_REVIEW_REVISION.md before submission packaging. Use actual isolated reviewers for novelty/method, evidence/reproducibility and writing/figures, separate AC synthesis and author responses, then exact revised-artifact recheck. Pending critical/major issues block clearance. Manuscript prose should convey scientific data, results, uncertainty and scope professionally, not internal process logs or gratuitous integrity self-evaluations; retain material failures, selection and limitations transparently. Do not auto-submit.
+
+### Reviewer-driven readiness
+
+New studies must lock and independently review the [evidence-readiness skill](skills/evidence-readiness/SKILL.md) before confirmatory outcomes, and bind actual results to final manuscript and supplement using docs/EVIDENCE_READINESS.md. This prospective evidence gate complements independent manuscript review and never substitutes for demonstrated science.
